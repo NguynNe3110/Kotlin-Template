@@ -12,17 +12,10 @@ fun interface ErrorMessageMapper {
 }
 
 interface AppEffectHandler {
-    suspend fun handle(
-        effect: UiEffect,
-        snackbarHostState: SnackbarHostState,
-        navigator: AppNavigator
-    )
+    suspend fun handle(effect: UiEffect, snackbarHostState: SnackbarHostState, navigator: AppNavigator)
 }
 
-class DefaultAppEffectHandler(
-    private val messageMapper: ErrorMessageMapper,
-    private val retryLabel: String = "Retry"
-) : AppEffectHandler {
+class DefaultAppEffectHandler(private val messageMapper: ErrorMessageMapper, private val retryLabel: String = "Retry") : AppEffectHandler {
 
     constructor(
         context: Context? = null,
@@ -32,11 +25,7 @@ class DefaultAppEffectHandler(
         retryLabel = retryLabel ?: context?.getString(R.string.button_retry) ?: "Retry"
     )
 
-    override suspend fun handle(
-        effect: UiEffect,
-        snackbarHostState: SnackbarHostState,
-        navigator: AppNavigator
-    ) {
+    override suspend fun handle(effect: UiEffect, snackbarHostState: SnackbarHostState, navigator: AppNavigator) {
         when (effect) {
             is UiEffect.ShowError -> {
                 val action = if (effect.onRetry == null) null else retryLabel
@@ -48,8 +37,11 @@ class DefaultAppEffectHandler(
                     effect.onRetry?.invoke()
                 }
             }
+
             is UiEffect.ShowDialog -> Unit
+
             is UiEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.message)
+
             is UiEffect.Navigate -> navigator.navigate(effect.route)
         }
     }

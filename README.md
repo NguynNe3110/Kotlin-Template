@@ -68,18 +68,18 @@ Android: Hilt at the application boundary, lifecycle-scoped ViewModels, coroutin
 | Todo sample | Observable in-memory source, synchronized writes, validation, `SavedStateHandle` draft |
 | Users sample | Public JSONPlaceholder endpoint with `_page` / `_limit` pagination |
 | Session | Preferences DataStore, atomic session snapshots, retryable restoration, persistent expiration |
-| CI & Tests | GitHub Actions workflow, Kotlin/JUnit, coroutine tests (runTest), MockWebServer, and Robolectric |
+| CI & Tests | Seven CI quality gates, Konsist architecture tests, Gradle TestKit, Kotlin/JUnit, coroutine tests, MockWebServer, and Robolectric |
 
 ## Getting started
 
 ### Requirements
 
 - **JDK 21** for Gradle and the full test suite. Java/Kotlin bytecode targets JVM 17.
-- Android Studio with Android SDK **34** and Build Tools **34.0.0** installed.
+- Android Studio with Android SDK **34** and Build Tools **35.0.0** installed.
 - An emulator or device running **Android 7.0 / API 24** or later to run the app.
 - Internet access for the first dependency download and the Users sample.
 
-The wrapper is Gradle **9.4.1**. Select **JDK 21** as the project's Gradle JDK; the IDE's bundled
+The wrapper is Gradle **8.14.3**. Select **JDK 21** as the project's Gradle JDK; the IDE's bundled
 runtime can be a different version. Machine-specific SDK/JDK paths belong in local configuration.
 
 ### Clone and build
@@ -142,9 +142,9 @@ Clean Architecture defines responsibilities; Gradle modules enforce the code bou
 Compose, NavController, DataStore, Retrofit, or Hilt. There is no direct `app` → `data` dependency.
 
 `verifyModuleBoundaries` validates allowed project dependencies, including dependencies in test configurations.
-It also runs with each module's `check` task, rejects app references to data/network implementations,
-and prevents UI code from referencing composition wiring. This source check complements module boundaries;
-it is not a complete semantic architecture analyzer.
+It also runs with each module's `check` task. `architectureCheck` adds Konsist checks for package paths,
+source imports, presentation isolation and test source presence. These source checks complement Gradle boundaries;
+they do not replace compiler checks or behavioral tests.
 
 Read the [architecture guide](docs/architecture.md) for the loading, effect, error, and repository contracts.
 
@@ -220,7 +220,7 @@ Gradle can resolve higher AndroidX versions through transitive dependencies.
 | Networking | Retrofit **2.11.0**, OkHttp **4.12.0**, Gson **2.11.0** |
 | Preferences | DataStore **1.1.1** |
 | Testing | Kotlin/JUnit, coroutine test, MockWebServer, Robolectric **4.16.1** |
-| Build | AGP **8.3.1**, Gradle **9.4.1**, Kotlin DSL, version catalog |
+| Build | AGP **8.8.2**, Gradle **8.14.3**, Kotlin DSL, version catalog |
 
 ## Using this as your base
 
@@ -237,6 +237,11 @@ See [adding a screen](docs/architecture.md#adding-a-screen) for the recommended 
 
 ## Testing and verification
 
+Run `./gradlew qualityCheck` (Windows: `.\gradlew.bat qualityCheck`) to execute all seven CI gates:
+formatting, Detekt, architecture/module boundaries, unit tests, Android lint, debug APKs, and convention plugin tests.
+Use `./gradlew spotlessApply` to format Kotlin and Gradle scripts. Shared configuration lives in `build-logic/`.
+Architecture tests and Gradle plugin tests also live there; the application keeps its six layer modules.
+
 ```bash
 ./gradlew verifyModuleBoundaries
 ./gradlew :domain:test :data:test :shared:test
@@ -246,8 +251,6 @@ See [adding a screen](docs/architecture.md#adding-a-screen) for the recommended 
 ```
 
 On Windows, use `.\gradlew.bat` with the same tasks.
-
-See [testing and verification](docs/testing.md) for the current local verification snapshot; CI runs the composition tests as well as core and app tests.
 
 Read [testing and verification](docs/testing.md) for variant details, coverage, report paths, and the remaining validation limits.
 

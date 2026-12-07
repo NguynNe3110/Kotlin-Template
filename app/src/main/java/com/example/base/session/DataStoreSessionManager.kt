@@ -1,3 +1,6 @@
+// Storage failures are exposed through SessionState.Error, with cancellation rethrown separately.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.session
 
 import androidx.datastore.core.DataStore
@@ -20,10 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** One session snapshot is published atomically; failed reads can be retried explicitly. */
-class DataStoreSessionManager(
-    private val store: DataStore<Preferences>,
-    private val scope: CoroutineScope
-) : SessionManager {
+class DataStoreSessionManager(private val store: DataStore<Preferences>, private val scope: CoroutineScope) : SessionManager {
     private val writeMutex = Mutex()
     private val restoreLock = Any()
     private var collectionJob: Job? = null
@@ -73,10 +73,16 @@ class DataStoreSessionManager(
             val refreshToken = session.refreshToken
             val userId = session.userId
             preferences[ACCESS_TOKEN] = session.accessToken
-            if (refreshToken == null) preferences.remove(REFRESH_TOKEN)
-            else preferences[REFRESH_TOKEN] = refreshToken
-            if (userId == null) preferences.remove(USER_ID)
-            else preferences[USER_ID] = userId
+            if (refreshToken == null) {
+                preferences.remove(REFRESH_TOKEN)
+            } else {
+                preferences[REFRESH_TOKEN] = refreshToken
+            }
+            if (userId == null) {
+                preferences.remove(USER_ID)
+            } else {
+                preferences[USER_ID] = userId
+            }
             preferences.remove(EXPIRED)
         }
         awaitReady { it.session == session && !it.isExpired }
@@ -97,14 +103,18 @@ class DataStoreSessionManager(
         awaitReady { it.session == null && it.isExpired }
     }
 
-    private suspend fun awaitReady(predicate: (SessionState.Ready) -> Boolean = { true }): SessionState.Ready {
-        return when (val snapshot = state.first {
-            it is SessionState.Error || (it is SessionState.Ready && predicate(it))
-        }) {
-            is SessionState.Ready -> snapshot
-            is SessionState.Error -> throw snapshot.cause
-            SessionState.Loading -> error("Unexpected loading state")
+    private suspend fun awaitReady(
+        predicate: (SessionState.Ready) -> Boolean = {
+            true
         }
+    ): SessionState.Ready = when (
+        val snapshot = state.first {
+            it is SessionState.Error || (it is SessionState.Ready && predicate(it))
+        }
+    ) {
+        is SessionState.Ready -> snapshot
+        is SessionState.Error -> throw snapshot.cause
+        SessionState.Loading -> error("Unexpected loading state")
     }
 
     private fun Preferences.toSessionState(): SessionState.Ready = SessionState.Ready(

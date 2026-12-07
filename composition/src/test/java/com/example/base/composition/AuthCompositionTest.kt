@@ -1,13 +1,12 @@
 package com.example.base.composition
 
 import com.example.base.composition.auth.AuthNetworkModule
+import com.example.base.composition.auth.ProtectedAuthApi
 import com.example.base.composition.auth.ProtectedHttpClient
 import com.example.base.composition.auth.ProtectedRetrofit
 import com.example.base.composition.auth.PublicAuthApi
-import com.example.base.composition.auth.ProtectedAuthApi
 import com.example.base.composition.repository.AuthRepositoryModule
 import com.example.base.composition.usecase.AuthUseCaseModule
-
 import com.example.base.data.api.practice.PracticeDataErrorMapper
 import com.example.base.data.api.practice.auth.AuthInterceptor
 import com.example.base.data.api.practice.auth.ChangePasswordRequestDto
@@ -26,14 +25,14 @@ import com.example.base.shared.error.DefaultErrorMapper
 import com.example.base.shared.logging.NoOpLogger
 import com.google.gson.Gson
 import dagger.Module
-import okhttp3.OkHttpClient
-import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Qualifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import okhttp3.OkHttpClient
+import retrofit2.converter.gson.GsonConverterFactory
 
 class AuthCompositionTest {
 

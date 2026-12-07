@@ -41,12 +41,7 @@ data class Product(
 /**
  * Domain entity representing a product category.
  */
-data class Category(
-    val id: String,
-    val name: String,
-    val slug: String? = null,
-    val description: String? = null
-)
+data class Category(val id: String, val name: String, val slug: String? = null, val description: String? = null)
 
 /**
  * Query filters for searching and listing products.
@@ -75,7 +70,4 @@ data class PaginationMetadata(
 /**
  * Generic container for paginated query results.
  */
-data class PagedResult<T>(
-    val items: List<T>,
-    val pagination: PaginationMetadata
-)
+data class PagedResult<T>(val items: List<T>, val pagination: PaginationMetadata)

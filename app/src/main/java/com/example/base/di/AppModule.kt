@@ -40,20 +40,15 @@ object AppModule {
     fun dispatchers(): DispatcherProvider = DefaultDispatcherProvider()
 
     @Provides @Singleton
-    fun logger(config: AppConfig): AppLogger =
-        if (config.developerLoggingEnabled) ConsoleLogger() else NoOpLogger
+    fun logger(config: AppConfig): AppLogger = if (config.developerLoggingEnabled) ConsoleLogger() else NoOpLogger
 
     @Provides @Singleton @ApplicationScope
-    fun applicationScope(dispatchers: DispatcherProvider): CoroutineScope =
-        CoroutineScope(SupervisorJob() + dispatchers.io)
+    fun applicationScope(dispatchers: DispatcherProvider): CoroutineScope = CoroutineScope(SupervisorJob() + dispatchers.io)
 
     @Provides @Singleton
-    fun persistentSession(
-        @ApplicationContext context: Context,
-        @ApplicationScope scope: CoroutineScope
-    ): DataStoreSessionManager = DataStoreSessionManager(context.sessionDataStore, scope)
+    fun persistentSession(@ApplicationContext context: Context, @ApplicationScope scope: CoroutineScope): DataStoreSessionManager =
+        DataStoreSessionManager(context.sessionDataStore, scope)
 
     @Provides @Singleton
     fun sessionManager(manager: DataStoreSessionManager): SessionManager = manager
-
 }

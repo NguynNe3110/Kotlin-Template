@@ -122,10 +122,7 @@ class FakeSupabaseClient(
 
     override fun currentSession(): SupabaseSession? = activeSession
 
-    override suspend fun <T : Any> select(
-        query: SupabaseQuery,
-        mapper: (Map<String, Any?>) -> T
-    ): Result<List<T>> {
+    override suspend fun <T : Any> select(query: SupabaseQuery, mapper: (Map<String, Any?>) -> T): Result<List<T>> {
         simulatedNetworkError?.let { return Result.Failure(errorMapper.mapThrowable(it)) }
         if (simulateRlsViolation) {
             return Result.Failure(
@@ -160,11 +157,7 @@ class FakeSupabaseClient(
         return Result.Success(filtered.map(mapper))
     }
 
-    override suspend fun <T : Any> insert(
-        table: String,
-        data: Map<String, Any?>,
-        mapper: (Map<String, Any?>) -> T
-    ): Result<T> {
+    override suspend fun <T : Any> insert(table: String, data: Map<String, Any?>, mapper: (Map<String, Any?>) -> T): Result<T> {
         simulatedNetworkError?.let { return Result.Failure(errorMapper.mapThrowable(it)) }
         if (simulateRlsViolation) {
             return Result.Failure(
@@ -193,12 +186,7 @@ class FakeSupabaseClient(
         return Result.Success(mapper(rowWithId))
     }
 
-    override suspend fun <T : Any> update(
-        table: String,
-        id: String,
-        data: Map<String, Any?>,
-        mapper: (Map<String, Any?>) -> T
-    ): Result<T> {
+    override suspend fun <T : Any> update(table: String, id: String, data: Map<String, Any?>, mapper: (Map<String, Any?>) -> T): Result<T> {
         simulatedNetworkError?.let { return Result.Failure(errorMapper.mapThrowable(it)) }
         if (simulateRlsViolation) {
             return Result.Failure(
@@ -237,10 +225,8 @@ class FakeSupabaseClient(
     suspend fun <Output : BaseOutput> executeDomainQuery(
         query: SupabaseQuery,
         outputMapper: (List<Map<String, Any?>>) -> Output
-    ): Result<Output> {
-        return when (val result = select(query, { it })) {
-            is Result.Failure -> Result.Failure(result.exception)
-            is Result.Success -> Result.Success(outputMapper(result.data))
-        }
+    ): Result<Output> = when (val result = select(query, { it })) {
+        is Result.Failure -> Result.Failure(result.exception)
+        is Result.Success -> Result.Success(outputMapper(result.data))
     }
 }

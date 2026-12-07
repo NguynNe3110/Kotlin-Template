@@ -15,15 +15,9 @@ import com.example.base.shared.result.Result
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class RegisterInput(
-    val email: String,
-    val password: String,
-    val name: String
-) : BaseInput
+data class RegisterInput(val email: String, val password: String, val name: String) : BaseInput
 
-data class RegisterOutput(
-    val session: SessionInfo
-) : BaseOutput
+data class RegisterOutput(val session: SessionInfo) : BaseOutput
 
 class RegisterUseCase(
     private val repository: AuthRepository,

@@ -19,11 +19,13 @@ class SupabaseErrorMapper {
                     message = msg
                 )
             }
+
             statusCode == 401 || errorCode == "token_expired" || errorCode == "invalid_jwt" -> {
                 AppException.RefreshTokenFailed(
                     message = msg
                 )
             }
+
             statusCode == 429 -> {
                 AppException.ServerError(
                     httpCode = 429,
@@ -31,6 +33,7 @@ class SupabaseErrorMapper {
                     canRetry = true
                 )
             }
+
             statusCode >= 500 -> {
                 AppException.ServerError(
                     httpCode = statusCode,
@@ -38,6 +41,7 @@ class SupabaseErrorMapper {
                     canRetry = true
                 )
             }
+
             else -> {
                 AppException.ServerError(
                     httpCode = statusCode,
@@ -59,6 +63,7 @@ class SupabaseErrorMapper {
                     canRetry = false
                 )
             }
+
             "23505" -> {
                 // Unique constraint violation
                 AppException.ValidationError(
@@ -66,6 +71,7 @@ class SupabaseErrorMapper {
                     message = "Unique constraint violation: $msg"
                 )
             }
+
             "PGRST116" -> {
                 // Not found (expected 1 row, got 0)
                 AppException.ServerError(
@@ -74,6 +80,7 @@ class SupabaseErrorMapper {
                     canRetry = false
                 )
             }
+
             else -> {
                 if (statusCode >= 500) {
                     AppException.ServerError(
@@ -92,23 +99,24 @@ class SupabaseErrorMapper {
         }
     }
 
-    fun mapThrowable(throwable: Throwable): AppException {
-        return when (throwable) {
-            is AppException -> throwable
-            is SocketTimeoutException -> AppException.NetworkError(
-                message = "Supabase network timed out.",
-                cause = throwable,
-                kind = NetworkErrorKind.Timeout
-            )
-            is IOException -> AppException.NetworkError(
-                message = "Supabase network connection failure.",
-                cause = throwable,
-                kind = NetworkErrorKind.Connection
-            )
-            else -> AppException.UnknownError(
-                message = throwable.localizedMessage ?: "Unknown Supabase error.",
-                cause = throwable
-            )
-        }
+    fun mapThrowable(throwable: Throwable): AppException = when (throwable) {
+        is AppException -> throwable
+
+        is SocketTimeoutException -> AppException.NetworkError(
+            message = "Supabase network timed out.",
+            cause = throwable,
+            kind = NetworkErrorKind.Timeout
+        )
+
+        is IOException -> AppException.NetworkError(
+            message = "Supabase network connection failure.",
+            cause = throwable,
+            kind = NetworkErrorKind.Connection
+        )
+
+        else -> AppException.UnknownError(
+            message = throwable.localizedMessage ?: "Unknown Supabase error.",
+            cause = throwable
+        )
     }
 }

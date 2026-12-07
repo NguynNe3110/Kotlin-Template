@@ -26,36 +26,30 @@ interface UiErrorMessageMapper : ErrorMessageMapper {
     fun mapValidationError(exception: AppException.ValidationError): UiText
 }
 
-class DefaultUiErrorMessageMapper(
-    private val context: Context? = null
-) : UiErrorMessageMapper {
+class DefaultUiErrorMessageMapper(private val context: Context? = null) : UiErrorMessageMapper {
 
-    override fun mapToUiText(exception: AppException): UiText {
-        return when (exception) {
-            is AppException.NetworkError -> mapNetworkError(exception)
-            is AppException.ServerError -> mapServerError(exception)
-            is AppException.ValidationError -> mapValidationError(exception)
-            is AppException.ParseError -> UiText.StringResource(R.string.error_parse)
-            is AppException.RefreshTokenFailed -> UiText.StringResource(R.string.session_expired)
-            is AppException.UnknownError -> mapUnknownError(exception)
-        }
+    override fun mapToUiText(exception: AppException): UiText = when (exception) {
+        is AppException.NetworkError -> mapNetworkError(exception)
+        is AppException.ServerError -> mapServerError(exception)
+        is AppException.ValidationError -> mapValidationError(exception)
+        is AppException.ParseError -> UiText.StringResource(R.string.error_parse)
+        is AppException.RefreshTokenFailed -> UiText.StringResource(R.string.session_expired)
+        is AppException.UnknownError -> mapUnknownError(exception)
     }
 
-    private fun mapNetworkError(error: AppException.NetworkError): UiText {
-        return when (error.kind) {
-            NetworkErrorKind.NoInternet -> UiText.StringResource(R.string.error_network_no_internet)
-            NetworkErrorKind.Timeout -> UiText.StringResource(R.string.error_network_timeout)
-            NetworkErrorKind.Connection,
-            NetworkErrorKind.Cancelled -> UiText.StringResource(R.string.error_network_connection)
-        }
+    private fun mapNetworkError(error: AppException.NetworkError): UiText = when (error.kind) {
+        NetworkErrorKind.NoInternet -> UiText.StringResource(R.string.error_network_no_internet)
+
+        NetworkErrorKind.Timeout -> UiText.StringResource(R.string.error_network_timeout)
+
+        NetworkErrorKind.Connection,
+        NetworkErrorKind.Cancelled -> UiText.StringResource(R.string.error_network_connection)
     }
 
-    private fun mapServerError(error: AppException.ServerError): UiText {
-        return if (error.httpCode != null) {
-            UiText.StringResource(R.string.error_server_with_code, error.httpCode!!)
-        } else {
-            UiText.StringResource(R.string.error_server_generic)
-        }
+    private fun mapServerError(error: AppException.ServerError): UiText = if (error.httpCode != null) {
+        UiText.StringResource(R.string.error_server_with_code, error.httpCode!!)
+    } else {
+        UiText.StringResource(R.string.error_server_generic)
     }
 
     override fun mapValidationError(exception: AppException.ValidationError): UiText {
@@ -66,7 +60,8 @@ class DefaultUiErrorMessageMapper(
             return UiText.StringResource(R.string.error_search_query_empty)
         }
         val msg = exception.message
-        if (msg.isNotBlank() && msg != "Validation error" && msg != "Tiêu đề không được để trống!" && msg != "Search query cannot be empty") {
+        val genericMessages = setOf("Validation error", "Tiêu đề không được để trống!", "Search query cannot be empty")
+        if (msg.isNotBlank() && msg !in genericMessages) {
             return UiText.DynamicString(msg)
         }
         return UiText.StringResource(R.string.error_validation_generic)
@@ -81,15 +76,11 @@ class DefaultUiErrorMessageMapper(
         }
     }
 
-    override fun map(context: Context, exception: AppException): String {
-        return mapToUiText(exception).asString(context)
-    }
+    override fun map(context: Context, exception: AppException): String = mapToUiText(exception).asString(context)
 
-    override fun map(exception: AppException): String {
-        return context?.let { map(it, exception) }
-            ?: when (val uiText = mapToUiText(exception)) {
-                is UiText.DynamicString -> uiText.value
-                is UiText.StringResource -> exception.message
-            }
-    }
+    override fun map(exception: AppException): String = context?.let { map(it, exception) }
+        ?: when (val uiText = mapToUiText(exception)) {
+            is UiText.DynamicString -> uiText.value
+            is UiText.StringResource -> exception.message
+        }
 }

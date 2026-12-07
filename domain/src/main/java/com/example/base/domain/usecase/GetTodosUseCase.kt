@@ -13,7 +13,9 @@ import com.example.base.shared.logging.NoOpLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class GetTodosOutput(val todos: List<Todo>) : BaseOutput, List<Todo> by todos
+data class GetTodosOutput(val todos: List<Todo>) :
+    BaseOutput,
+    List<Todo> by todos
 
 class GetTodosUseCase(
     private val todoRepository: TodoRepository,

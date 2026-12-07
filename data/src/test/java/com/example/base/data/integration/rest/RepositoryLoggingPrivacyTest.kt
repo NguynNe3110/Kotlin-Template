@@ -50,10 +50,14 @@ class RepositoryLoggingPrivacyTest {
                 "/auth/login", "/auth/register" -> jsonResponse(
                     """{"data":{"user":$userJson,"tokens":$tokensJson}}"""
                 )
+
                 "/auth/refresh" -> jsonResponse("""{"data":{"tokens":$tokensJson}}""")
+
                 "/auth/me" -> jsonResponse("""{"data":{"user":$userJson}}""")
+
                 "/auth/logout", "/auth/logout-all", "/auth/change-password" ->
                     MockResponse().setResponseCode(204)
+
                 else -> MockResponse().setResponseCode(404)
             }
         }
@@ -99,11 +103,11 @@ class RepositoryLoggingPrivacyTest {
         val result = repository.getProducts(
             page = 1,
             pageSize = 10,
-            filter = ProductFilter(query = email)
+            filter = ProductFilter(query = EMAIL)
         )
 
         assertIs<Result.Failure>(result)
-        assertEquals(email, server.takeRequest().requestUrl?.queryParameter("q"))
+        assertEquals(EMAIL, server.takeRequest().requestUrl?.queryParameter("q"))
         assertTrue(logger.entries.any { it.contains("Loading products") })
         assertPrivateValuesAbsent()
     }
@@ -115,13 +119,13 @@ class RepositoryLoggingPrivacyTest {
     )
 
     private suspend fun exerciseAuthOperations(repository: AuthRepositoryImpl): List<Result<*>> = listOf(
-        repository.login(email, password),
-        repository.register(email, password, name),
-        repository.refreshToken(refreshToken),
+        repository.login(EMAIL, PASSWORD),
+        repository.register(EMAIL, PASSWORD, NAME),
+        repository.refreshToken(REFRESH_TOKEN),
         repository.getMe(),
         repository.logout(),
         repository.logoutAll(),
-        repository.changePassword(password, newPassword)
+        repository.changePassword(PASSWORD, NEW_PASSWORD)
     )
 
     private fun assertPrivateValuesAbsent() {
@@ -156,16 +160,16 @@ class RepositoryLoggingPrivacyTest {
     }
 
     companion object {
-        private const val email = "private-person@example.test"
-        private const val name = "Private Test Person"
-        private const val password = "fake-login-password"
-        private const val newPassword = "fake-new-password"
-        private const val accessToken = "fake-private-access-token"
-        private const val refreshToken = "fake-private-refresh-token"
-        private val privateValues = listOf(email, name, password, newPassword, accessToken, refreshToken)
-        private val userJson = """{"id":"test-user","email":"$email","name":"$name","role":"USER"}"""
+        private const val EMAIL = "private-person@example.test"
+        private const val NAME = "Private Test Person"
+        private const val PASSWORD = "fake-login-password"
+        private const val NEW_PASSWORD = "fake-new-password"
+        private const val ACCESS_TOKEN = "fake-private-access-token"
+        private const val REFRESH_TOKEN = "fake-private-refresh-token"
+        private val privateValues = listOf(EMAIL, NAME, PASSWORD, NEW_PASSWORD, ACCESS_TOKEN, REFRESH_TOKEN)
+        private val userJson = """{"id":"test-user","email":"$EMAIL","name":"$NAME","role":"USER"}"""
         private val tokensJson = """
-            {"accessToken":"$accessToken","refreshToken":"$refreshToken","tokenType":"Bearer",
+            {"accessToken":"$ACCESS_TOKEN","refreshToken":"$REFRESH_TOKEN","tokenType":"Bearer",
              "expiresIn":3600,"refreshExpiresIn":604800}
         """.trimIndent()
     }

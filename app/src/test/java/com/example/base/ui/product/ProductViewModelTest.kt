@@ -14,15 +14,7 @@ import com.example.base.shared.error.DefaultErrorMapper
 import com.example.base.shared.error.NetworkErrorKind
 import com.example.base.shared.logging.NoOpLogger
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
+import com.example.base.testing.retainForCleanup
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -32,6 +24,15 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProductViewModelTest {
@@ -69,7 +70,7 @@ class ProductViewModelTest {
             getProductsUseCase = getProductsUseCase,
             getCategoriesUseCase = getCategoriesUseCase,
             errorMapper = DefaultErrorMapper
-        ).also { store.put("productViewModel", it) }
+        ).also { store.retainForCleanup("productViewModel", it) }
     }
 
     @Test
@@ -297,11 +298,7 @@ private class FakeProductRepository : ProductRepository {
         Category(id = "cat-3", name = "Home")
     )
 
-    override suspend fun getProducts(
-        page: Int,
-        pageSize: Int,
-        filter: ProductFilter?
-    ): Result<PagedResult<Product>> {
+    override suspend fun getProducts(page: Int, pageSize: Int, filter: ProductFilter?): Result<PagedResult<Product>> {
         getProductsCallCount++
         lastPage = page
         lastPageSize = pageSize

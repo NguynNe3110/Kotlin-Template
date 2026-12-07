@@ -13,13 +13,9 @@ import com.example.base.shared.result.Result
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class LogoutInput(
-    val allDevices: Boolean = false
-) : BaseInput
+data class LogoutInput(val allDevices: Boolean = false) : BaseInput
 
-data class LogoutOutput(
-    val success: Boolean = true
-) : BaseOutput
+data class LogoutOutput(val success: Boolean = true) : BaseOutput
 
 class LogoutUseCase(
     private val repository: AuthRepository,
@@ -37,6 +33,5 @@ class LogoutUseCase(
         return LogoutOutput(success = true)
     }
 
-    suspend operator fun invoke(allDevices: Boolean = false): Result<LogoutOutput> =
-        invoke(LogoutInput(allDevices))
+    suspend operator fun invoke(allDevices: Boolean = false): Result<LogoutOutput> = invoke(LogoutInput(allDevices))
 }

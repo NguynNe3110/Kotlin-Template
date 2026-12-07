@@ -1,12 +1,12 @@
 package com.example.base.shared.flow
 
+import kotlin.time.Duration
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import kotlin.time.Duration
 
 /**
  * Throttles emissions from upstream, emitting only the first item in each time window of [windowDurationMs].
@@ -45,5 +45,4 @@ fun <T> Flow<T>.throttleFirst(windowDurationMs: Long): Flow<T> = flow {
 /**
  * Overload of [throttleFirst] accepting a [Duration].
  */
-fun <T> Flow<T>.throttleFirst(duration: Duration): Flow<T> =
-    throttleFirst(duration.inWholeMilliseconds)
+fun <T> Flow<T>.throttleFirst(duration: Duration): Flow<T> = throttleFirst(duration.inWholeMilliseconds)

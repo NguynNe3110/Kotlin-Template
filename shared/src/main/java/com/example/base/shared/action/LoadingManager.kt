@@ -54,8 +54,11 @@ class LoadingManager {
     private fun updateLoading(key: LoadingKey, delta: Int) {
         _loadingKeys.update { current ->
             val next = (current[key] ?: 0) + delta
-            if (next <= 0) current - key
-            else current + (key to next)
+            if (next <= 0) {
+                current - key
+            } else {
+                current + (key to next)
+            }
         }
     }
 
@@ -63,10 +66,7 @@ class LoadingManager {
      * Executes [block] while incrementing the reference count for [key] for the duration.
      * Decrements the count in a `finally` block, ensuring cleanup on cancellation or failure.
      */
-    suspend fun <T> withLoading(
-        key: LoadingKey = LoadingKey.Initial,
-        block: suspend () -> T
-    ): T {
+    suspend fun <T> withLoading(key: LoadingKey = LoadingKey.Initial, block: suspend () -> T): T {
         startLoading(key)
         try {
             return block()

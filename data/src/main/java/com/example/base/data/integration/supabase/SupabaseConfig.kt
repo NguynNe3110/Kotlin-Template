@@ -4,11 +4,7 @@ package com.example.base.data.integration.supabase
  * Configuration for Supabase integration.
  * Enforces security best practices: accepts public/anon keys only, rejecting service-role/admin keys.
  */
-data class SupabaseConfig(
-    val url: String,
-    val anonKey: String,
-    val environment: String = "dev"
-) {
+data class SupabaseConfig(val url: String, val anonKey: String, val environment: String = "dev") {
     init {
         require(url.isNotBlank()) { "Supabase URL must not be blank" }
         require(url.startsWith("http://") || url.startsWith("https://")) {

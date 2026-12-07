@@ -15,14 +15,9 @@ import com.example.base.shared.result.Result
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class LoginInput(
-    val email: String,
-    val password: String
-) : BaseInput
+data class LoginInput(val email: String, val password: String) : BaseInput
 
-data class LoginOutput(
-    val session: SessionInfo
-) : BaseOutput
+data class LoginOutput(val session: SessionInfo) : BaseOutput
 
 class LoginUseCase(
     private val repository: AuthRepository,
@@ -50,6 +45,5 @@ class LoginUseCase(
         return LoginOutput(session)
     }
 
-    suspend operator fun invoke(email: String, password: String): Result<LoginOutput> =
-        invoke(LoginInput(email, password))
+    suspend operator fun invoke(email: String, password: String): Result<LoginOutput> = invoke(LoginInput(email, password))
 }

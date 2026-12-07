@@ -48,10 +48,9 @@ sealed interface UserSearchUiState {
  * [ScreenUiController], and leveraging [debounceWithLatest] and [droppable] concurrency policies.
  */
 @HiltViewModel
-class UserViewModel @Inject constructor(
-    private val getUsersUseCase: GetUsersUseCase,
-    private val errorMapper: ErrorMapper
-) : ViewModel(), ScreenUiController {
+class UserViewModel @Inject constructor(private val getUsersUseCase: GetUsersUseCase, private val errorMapper: ErrorMapper) :
+    ViewModel(),
+    ScreenUiController {
 
     // Test constructor
     constructor(getUsersUseCase: GetUsersUseCase) : this(getUsersUseCase, DefaultErrorMapper)
@@ -87,6 +86,7 @@ class UserViewModel @Inject constructor(
 
     private var searchJob: Job? = null
     private val latestRequestId = AtomicLong(0)
+
     @Volatile
     private var lastSubmittedQuery: String? = null
 
@@ -144,8 +144,8 @@ class UserViewModel @Inject constructor(
                 if (requestId == latestRequestId.get()) {
                     val filtered = output.users.filter { user ->
                         user.name.contains(trimmed, ignoreCase = true) ||
-                        user.email.contains(trimmed, ignoreCase = true) ||
-                        user.username.contains(trimmed, ignoreCase = true)
+                            user.email.contains(trimmed, ignoreCase = true) ||
+                            user.username.contains(trimmed, ignoreCase = true)
                     }
                     _uiState.value = if (filtered.isEmpty()) {
                         UserSearchUiState.Empty(trimmed)

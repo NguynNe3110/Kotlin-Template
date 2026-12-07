@@ -23,16 +23,12 @@ data class PracticeApiListResponse<T>(
 /**
  * Data container holding a list of items.
  */
-data class ListDataDto<T>(
-    @SerializedName("items") val items: List<T> = emptyList()
-)
+data class ListDataDto<T>(@SerializedName("items") val items: List<T> = emptyList())
 
 /**
  * Data container for product detail response (`data.product`).
  */
-data class ProductDetailDataDto(
-    @SerializedName("product") val product: ProductDto
-)
+data class ProductDetailDataDto(@SerializedName("product") val product: ProductDto)
 
 /**
  * Pagination metadata returned in the envelope's meta object.
@@ -57,10 +53,7 @@ data class MetaDto(
 /**
  * Navigation links returned with paginated Practice API responses.
  */
-data class LinksDto(
-    @SerializedName("next") val next: String? = null,
-    @SerializedName("previous") val previous: String? = null
-)
+data class LinksDto(@SerializedName("next") val next: String? = null, @SerializedName("previous") val previous: String? = null)
 
 /**
  * Error envelope returned on HTTP 4xx/5xx failures.

@@ -6,6 +6,11 @@ import com.example.base.shared.action.LoadingManager
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
 import com.example.base.shared.retry.RetryConfig
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,11 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActionRunnerTest {
@@ -185,8 +185,11 @@ class ActionRunnerTest {
             allowRetry = true // Explicitly opted into retry
         ) {
             calls++
-            if (calls < 3) Result.Failure(AppException.NetworkError())
-            else Result.Success("recovered")
+            if (calls < 3) {
+                Result.Failure(AppException.NetworkError())
+            } else {
+                Result.Success("recovered")
+            }
         }
 
         assertEquals(3, calls)

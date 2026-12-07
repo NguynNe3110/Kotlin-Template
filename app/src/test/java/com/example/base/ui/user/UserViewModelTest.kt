@@ -11,9 +11,18 @@ import com.example.base.shared.error.AppException
 import com.example.base.shared.error.DefaultErrorMapper
 import com.example.base.shared.logging.NoOpLogger
 import com.example.base.shared.result.Result
+import com.example.base.testing.retainForCleanup
 import com.example.base.ui.base.BaseViewModel
 import com.example.base.ui.base.UiEffect
 import com.example.base.ui.base.UiText
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,14 +33,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UserViewModelTest {
@@ -50,7 +51,7 @@ class UserViewModelTest {
 
     private fun createModel(): UserViewModel {
         val useCase = GetUsersUseCase(repository, dispatcher, NoOpLogger, DefaultErrorMapper)
-        return UserViewModel(useCase).also { store.put("userModel", it) }
+        return UserViewModel(useCase).also { store.retainForCleanup("userModel", it) }
     }
 
     @Test

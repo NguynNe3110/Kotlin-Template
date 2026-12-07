@@ -14,14 +14,9 @@ import com.example.base.shared.result.Result
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class ChangePasswordInput(
-    val currentPassword: String,
-    val newPassword: String
-) : BaseInput
+data class ChangePasswordInput(val currentPassword: String, val newPassword: String) : BaseInput
 
-data class ChangePasswordOutput(
-    val success: Boolean = true
-) : BaseOutput
+data class ChangePasswordOutput(val success: Boolean = true) : BaseOutput
 
 class ChangePasswordUseCase(
     private val repository: AuthRepository,

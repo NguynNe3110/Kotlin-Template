@@ -34,6 +34,5 @@ object NetworkModule {
         .build()
 
     @Provides @Singleton
-    fun usersApi(retrofit: Retrofit): JsonPlaceholderService =
-        retrofit.create(JsonPlaceholderService::class.java)
+    fun usersApi(retrofit: Retrofit): JsonPlaceholderService = retrofit.create(JsonPlaceholderService::class.java)
 }

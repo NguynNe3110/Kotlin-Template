@@ -1,11 +1,6 @@
 package com.example.base.domain.model
 
-data class AuthUser(
-    val id: String,
-    val email: String,
-    val name: String,
-    val role: String
-)
+data class AuthUser(val id: String, val email: String, val name: String, val role: String)
 
 data class TokenPair(
     val accessToken: String,
@@ -15,7 +10,4 @@ data class TokenPair(
     val refreshExpiresIn: Long
 )
 
-data class SessionInfo(
-    val user: AuthUser,
-    val tokens: TokenPair
-)
+data class SessionInfo(val user: AuthUser, val tokens: TokenPair)

@@ -54,11 +54,7 @@ fun formatVndPrice(price: Long): String {
  * - Category badge
  */
 @Composable
-fun ProductItemCard(
-    product: Product,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
-) {
+fun ProductItemCard(product: Product, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     val isDark = isSystemInDarkTheme()
     val inStockColor = if (isDark) Color(0xFF81C784) else Color(0xFF2E7D32)
     val outOfStockColor = MaterialTheme.colorScheme.error

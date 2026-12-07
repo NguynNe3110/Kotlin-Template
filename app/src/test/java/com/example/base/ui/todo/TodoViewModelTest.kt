@@ -1,8 +1,14 @@
 package com.example.base.ui.todo
 
 import android.app.Application
+import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.base.domain.model.Todo
 import com.example.base.domain.repository.TodoRepository
 import com.example.base.domain.usecase.AddTodoUseCase
@@ -12,8 +18,15 @@ import com.example.base.shared.error.AppException
 import com.example.base.shared.error.DefaultErrorMapper
 import com.example.base.shared.logging.NoOpLogger
 import com.example.base.shared.result.Result
+import com.example.base.testing.retainForCleanup
 import com.example.base.ui.base.UiEffect
 import java.io.IOException
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,14 +40,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
@@ -59,16 +67,25 @@ class TodoViewModelTest {
         ToggleTodoUseCase(repository, dispatcher),
         handle,
         DefaultErrorMapper
-    ).also { models.put("todo", it) }
+    ).also { models.retainForCleanup("todo", it) }
 
     @Test
     fun draftCanBeRestoredFromSavedState() = runTest {
-        val handle = SavedStateHandle()
-        val original = model(handle)
+        val factory = viewModelFactory { initializer { model(createSavedStateHandle()) } }
+        val originalController = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val original = ViewModelProvider(originalController.get(), factory)[TodoViewModel::class.java]
         original.onDraftChanged("unfinished draft")
-        val restoredHandle = SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null)
-        val restored = model(restoredHandle)
-        assertEquals("unfinished draft", restored.draft.value)
+        val savedState = Bundle()
+        originalController.pause().saveInstanceState(savedState).stop().destroy()
+
+        val restoredController = Robolectric.buildActivity(ComponentActivity::class.java)
+            .create(savedState).start().resume()
+        try {
+            val restored = ViewModelProvider(restoredController.get(), factory)[TodoViewModel::class.java]
+            assertEquals("unfinished draft", restored.draft.value)
+        } finally {
+            restoredController.pause().stop().destroy()
+        }
     }
 
     @Test

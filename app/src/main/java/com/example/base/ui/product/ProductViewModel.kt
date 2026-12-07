@@ -137,6 +137,7 @@ class ProductViewModel @Inject constructor(
                         )
                     }
                 }
+
                 is Result.Failure -> {
                     val appException = result.exception
                     _uiState.update { state -> state.copy(isRefreshing = false) }
@@ -175,6 +176,7 @@ class ProductViewModel @Inject constructor(
                         )
                     }
                 }
+
                 is Result.Failure -> {
                     val appException = result.exception
                     _uiState.update { current ->
@@ -215,6 +217,7 @@ class ProductViewModel @Inject constructor(
                 is Result.Success -> {
                     _uiState.update { it.copy(categories = catResult.data.categories) }
                 }
+
                 is Result.Failure -> {
                     // Category load failure does not block products
                 }
@@ -237,6 +240,7 @@ class ProductViewModel @Inject constructor(
                         )
                     }
                 }
+
                 is Result.Failure -> {
                     val appException = result.exception
                     _uiState.update {
@@ -270,6 +274,7 @@ class ProductViewModel @Inject constructor(
                         )
                     }
                 }
+
                 is Result.Failure -> {
                     val appException = result.exception
                     if (_uiState.value.products.isEmpty()) {

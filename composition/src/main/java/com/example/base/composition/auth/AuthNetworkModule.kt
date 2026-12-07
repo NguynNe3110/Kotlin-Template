@@ -35,10 +35,7 @@ object AuthNetworkModule {
     @Provides
     @Singleton
     @PublicAuthApi
-    fun providePublicPracticeAuthApi(
-        client: OkHttpClient,
-        gson: Gson
-    ): PracticeAuthApi = Retrofit.Builder()
+    fun providePublicPracticeAuthApi(client: OkHttpClient, gson: Gson): PracticeAuthApi = Retrofit.Builder()
         .baseUrl(PRACTICE_AUTH_BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
@@ -47,28 +44,20 @@ object AuthNetworkModule {
 
     @Provides
     @Singleton
-    fun provideAuthInterceptor(
-        tokenStorage: TokenStorage,
-        @PublicAuthApi publicAuthApi: PracticeAuthApi
-    ): AuthInterceptor = AuthInterceptor(tokenStorage, publicAuthApi)
+    fun provideAuthInterceptor(tokenStorage: TokenStorage, @PublicAuthApi publicAuthApi: PracticeAuthApi): AuthInterceptor =
+        AuthInterceptor(tokenStorage, publicAuthApi)
 
     @Provides
     @Singleton
     @ProtectedHttpClient
-    fun provideProtectedHttpClient(
-        baseClient: OkHttpClient,
-        authInterceptor: AuthInterceptor
-    ): OkHttpClient = baseClient.newBuilder()
+    fun provideProtectedHttpClient(baseClient: OkHttpClient, authInterceptor: AuthInterceptor): OkHttpClient = baseClient.newBuilder()
         .addInterceptor(authInterceptor)
         .build()
 
     @Provides
     @Singleton
     @ProtectedRetrofit
-    fun provideProtectedRetrofit(
-        @ProtectedHttpClient client: OkHttpClient,
-        gson: Gson
-    ): Retrofit = Retrofit.Builder()
+    fun provideProtectedRetrofit(@ProtectedHttpClient client: OkHttpClient, gson: Gson): Retrofit = Retrofit.Builder()
         .baseUrl(PRACTICE_AUTH_BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
@@ -77,9 +66,8 @@ object AuthNetworkModule {
     @Provides
     @Singleton
     @ProtectedAuthApi
-    fun provideProtectedPracticeAuthApi(
-        @ProtectedRetrofit retrofit: Retrofit
-    ): PracticeAuthApi = retrofit.create(PracticeAuthApi::class.java)
+    fun provideProtectedPracticeAuthApi(@ProtectedRetrofit retrofit: Retrofit): PracticeAuthApi =
+        retrofit.create(PracticeAuthApi::class.java)
 
     @Provides
     @Singleton
@@ -87,29 +75,18 @@ object AuthNetworkModule {
         @PublicAuthApi publicApi: PracticeAuthApi,
         @ProtectedAuthApi protectedApi: PracticeAuthApi
     ): PracticeAuthApi = object : PracticeAuthApi {
-        override suspend fun login(
-            body: LoginRequestDto
-        ): Response<PracticeApiResponse<AuthDataDto>> = publicApi.login(body)
+        override suspend fun login(body: LoginRequestDto): Response<PracticeApiResponse<AuthDataDto>> = publicApi.login(body)
 
-        override suspend fun register(
-            body: RegisterRequestDto
-        ): Response<PracticeApiResponse<AuthDataDto>> = publicApi.register(body)
+        override suspend fun register(body: RegisterRequestDto): Response<PracticeApiResponse<AuthDataDto>> = publicApi.register(body)
 
-        override suspend fun refresh(
-            body: RefreshRequestDto
-        ): Response<PracticeApiResponse<TokensDataDto>> = publicApi.refresh(body)
+        override suspend fun refresh(body: RefreshRequestDto): Response<PracticeApiResponse<TokensDataDto>> = publicApi.refresh(body)
 
-        override suspend fun getMe(): Response<PracticeApiResponse<UserDataDto>> =
-            protectedApi.getMe()
+        override suspend fun getMe(): Response<PracticeApiResponse<UserDataDto>> = protectedApi.getMe()
 
-        override suspend fun logout(): Response<Unit> =
-            protectedApi.logout()
+        override suspend fun logout(): Response<Unit> = protectedApi.logout()
 
-        override suspend fun logoutAll(): Response<Unit> =
-            protectedApi.logoutAll()
+        override suspend fun logoutAll(): Response<Unit> = protectedApi.logoutAll()
 
-        override suspend fun changePassword(
-            body: ChangePasswordRequestDto
-        ): Response<Unit> = protectedApi.changePassword(body)
+        override suspend fun changePassword(body: ChangePasswordRequestDto): Response<Unit> = protectedApi.changePassword(body)
     }
 }

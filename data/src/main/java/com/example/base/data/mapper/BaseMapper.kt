@@ -24,9 +24,5 @@ interface BiMapper<DTO, Domain> : Mapper<DTO, Domain> {
 interface BaseMapper<DTO, Domain> : BiMapper<DTO, Domain>
 
 /** Raised when a syntactically valid payload cannot form a valid domain model. */
-class DtoMappingException(
-    val dtoName: String,
-    val field: String,
-    detail: String = "is missing or invalid",
-    cause: Throwable? = null
-) : IllegalArgumentException("$dtoName.$field $detail", cause)
+class DtoMappingException(val dtoName: String, val field: String, detail: String = "is missing or invalid", cause: Throwable? = null) :
+    IllegalArgumentException("$dtoName.$field $detail", cause)

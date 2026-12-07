@@ -52,11 +52,7 @@ class FakeFirebaseClient(
         }
     }
 
-    override suspend fun setDocument(
-        collection: String,
-        documentId: String,
-        data: Map<String, Any?>
-    ): Result<Unit> {
+    override suspend fun setDocument(collection: String, documentId: String, data: Map<String, Any?>): Result<Unit> {
         simulatedError?.let { return Result.Failure(errorMapper.mapThrowable(it)) }
         simulatedFirebaseCode?.let { return Result.Failure(errorMapper.mapFirebaseCode(it, null)) }
 
@@ -115,12 +111,10 @@ class FakeFirebaseClient(
     fun <Output : BaseOutput> observeDomainCollection(
         collection: String,
         mapper: (List<FirebaseDocument>) -> Output
-    ): Flow<Result<Output>> {
-        return observeCollection(collection).map { result ->
-            when (result) {
-                is Result.Failure -> Result.Failure(result.exception)
-                is Result.Success -> Result.Success(mapper(result.data))
-            }
+    ): Flow<Result<Output>> = observeCollection(collection).map { result ->
+        when (result) {
+            is Result.Failure -> Result.Failure(result.exception)
+            is Result.Success -> Result.Success(mapper(result.data))
         }
     }
 

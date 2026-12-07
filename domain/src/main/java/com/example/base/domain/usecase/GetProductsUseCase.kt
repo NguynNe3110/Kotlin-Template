@@ -18,15 +18,11 @@ import com.example.base.shared.result.Result
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class GetProductsInput(
-    override val page: Int = 1,
-    override val pageSize: Int = 10,
-    val filter: ProductFilter? = null
-) : BaseInput, PagingInput
+data class GetProductsInput(override val page: Int = 1, override val pageSize: Int = 10, val filter: ProductFilter? = null) :
+    BaseInput,
+    PagingInput
 
-data class GetProductsOutput(
-    val pagedProducts: PagedResult<Product>
-) : BaseOutput
+data class GetProductsOutput(val pagedProducts: PagedResult<Product>) : BaseOutput
 
 class GetProductsUseCase(
     private val repository: ProductRepository,
@@ -51,9 +47,6 @@ class GetProductsUseCase(
         return GetProductsOutput(pagedProducts)
     }
 
-    suspend operator fun invoke(
-        page: Int = 1,
-        pageSize: Int = 10,
-        filter: ProductFilter? = null
-    ): Result<GetProductsOutput> = invoke(GetProductsInput(page = page, pageSize = pageSize, filter = filter))
+    suspend operator fun invoke(page: Int = 1, pageSize: Int = 10, filter: ProductFilter? = null): Result<GetProductsOutput> =
+        invoke(GetProductsInput(page = page, pageSize = pageSize, filter = filter))
 }

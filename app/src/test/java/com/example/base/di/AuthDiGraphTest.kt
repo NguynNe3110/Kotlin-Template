@@ -2,19 +2,19 @@ package com.example.base.di
 
 import com.example.base.BuildConfig
 import com.example.base.MainApplication
+import com.example.base.domain.repository.AuthRepository
 import com.example.base.shared.logging.ConsoleLogger
 import com.example.base.shared.logging.NoOpLogger
-import com.example.base.domain.repository.AuthRepository
 import dagger.hilt.android.EntryPointAccessors
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertIs
-import kotlin.test.assertSame
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = MainApplication::class)

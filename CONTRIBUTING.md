@@ -16,17 +16,17 @@ Use JDK 21 and Android SDK 34 as described in [getting started](README.md#gettin
 
 ```bash
 git switch -c fix/describe-the-change
-./gradlew verifyModuleBoundaries :app:assembleDebug
+./gradlew verifyModuleBoundaries :app:assembleDevDebug
 ```
 
 On Windows, replace `./gradlew` with `.\gradlew.bat`.
 
 ## Architecture expectations
 
-- Keep the five existing modules organized by layer.
+- Keep the six application modules organized by layer; `build-logic` contains quality tooling and architecture checks.
 - Put domain models, business rules, and repository contracts in `domain`.
 - Put implementations and technical data mapping in `data`.
-- Keep Android presentation, navigation, and Hilt provider wiring in `app`.
+- Keep Android presentation and navigation in `app`; reusable Hilt provider wiring belongs in `composition`.
 - Preserve cancellation. Do not map `CancellationException` into an application failure.
 - Make operation replay explicit. A failed network request does not automatically make a write safe to retry.
 - Preserve the repository's observable source-of-truth contract when adding persistence or network writes.
@@ -37,14 +37,13 @@ On Windows, replace `./gradlew` with `.\gradlew.bat`.
 Run the checks relevant to your change. For application or architecture changes, use:
 
 ```bash
-./gradlew verifyModuleBoundaries
-./gradlew :domain:test :data:test :shared:test :app:testDebugUnitTest
-./gradlew :app:assembleDebug :app:lintDebug
+./gradlew spotlessApply   # Apply Kotlin / Gradle formatting before review
+./gradlew qualityCheck    # Same seven quality gates as CI
 ```
 
 Add a regression test for a behavior fix when it protects a meaningful failure case.
 Include device testing results when changing interactions that need a real Android environment.
-Existing lint warnings are documented in [testing](docs/testing.md); avoid introducing unrelated warnings.
+See [testing](docs/testing.md) for individual checks, reports, rule configuration, and validation limits.
 
 ## Documentation and diagrams
 

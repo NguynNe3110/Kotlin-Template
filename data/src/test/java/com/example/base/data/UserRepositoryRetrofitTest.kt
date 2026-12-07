@@ -3,10 +3,10 @@ package com.example.base.data
 import com.example.base.data.api.JsonPlaceholderService
 import com.example.base.data.repository.UserRepositoryImpl
 import com.example.base.shared.logging.NoOpLogger
-import kotlinx.coroutines.test.runTest
-import retrofit2.Response
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
+import retrofit2.Response
 
 class UserRepositoryRetrofitTest {
     @Test

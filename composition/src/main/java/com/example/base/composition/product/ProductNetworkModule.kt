@@ -20,16 +20,12 @@ object ProductNetworkModule {
 
     @Provides
     @Singleton
-    fun providePracticeDataErrorMapper(gson: Gson): PracticeDataErrorMapper =
-        PracticeDataErrorMapper(gson)
+    fun providePracticeDataErrorMapper(gson: Gson): PracticeDataErrorMapper = PracticeDataErrorMapper(gson)
 
     @Provides
     @Singleton
     @PracticeRetrofit
-    fun providePracticeRetrofit(
-        client: OkHttpClient,
-        gson: Gson
-    ): Retrofit = Retrofit.Builder()
+    fun providePracticeRetrofit(client: OkHttpClient, gson: Gson): Retrofit = Retrofit.Builder()
         .baseUrl(PRACTICE_API_BASE_URL)
         .client(client)
         .addConverterFactory(GsonConverterFactory.create(gson))
@@ -37,7 +33,6 @@ object ProductNetworkModule {
 
     @Provides
     @Singleton
-    fun providePracticeProductApi(
-        @PracticeRetrofit retrofit: Retrofit
-    ): PracticeProductApi = retrofit.create(PracticeProductApi::class.java)
+    fun providePracticeProductApi(@PracticeRetrofit retrofit: Retrofit): PracticeProductApi =
+        retrofit.create(PracticeProductApi::class.java)
 }

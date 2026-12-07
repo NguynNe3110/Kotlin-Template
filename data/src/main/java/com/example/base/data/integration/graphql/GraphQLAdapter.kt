@@ -15,8 +15,5 @@ interface GraphQLClient {
  * Domain-level adapter contract that accepts a [BaseInput] and returns a domain [Result] of [BaseOutput].
  */
 interface GraphQLAdapter<in Input : BaseInput, Output : BaseOutput> {
-    suspend fun execute(
-        input: Input,
-        policy: GraphQLPartialDataPolicy = GraphQLPartialDataPolicy.ACCEPT_PARTIAL
-    ): Result<Output>
+    suspend fun execute(input: Input, policy: GraphQLPartialDataPolicy = GraphQLPartialDataPolicy.ACCEPT_PARTIAL): Result<Output>
 }

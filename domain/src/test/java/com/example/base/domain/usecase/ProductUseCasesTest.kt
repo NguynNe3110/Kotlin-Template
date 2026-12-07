@@ -9,14 +9,14 @@ import com.example.base.domain.repository.ProductRepository
 import com.example.base.domain.usecase.base.NoInput
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 class ProductUseCasesTest {
 
@@ -33,11 +33,7 @@ class ProductUseCasesTest {
         var lastFilterRequested: ProductFilter? = null
         var lastProductIdRequested: String? = null
 
-        override suspend fun getProducts(
-            page: Int,
-            pageSize: Int,
-            filter: ProductFilter?
-        ): Result<PagedResult<Product>> {
+        override suspend fun getProducts(page: Int, pageSize: Int, filter: ProductFilter?): Result<PagedResult<Product>> {
             lastPageRequested = page
             lastPageSizeRequested = pageSize
             lastFilterRequested = filter
@@ -49,8 +45,8 @@ class ProductUseCasesTest {
             return checkNotNull(productDetailResult) { "productDetailResult not set in FakeProductRepository" }
         }
 
-        override suspend fun getCategories(): Result<List<Category>> {
-            return checkNotNull(categoriesResult) { "categoriesResult not set in FakeProductRepository" }
+        override suspend fun getCategories(): Result<List<Category>> = checkNotNull(categoriesResult) {
+            "categoriesResult not set in FakeProductRepository"
         }
     }
 
@@ -78,10 +74,7 @@ class ProductUseCasesTest {
         updatedAt = "2026-01-02T00:00:00Z"
     )
 
-    private fun sampleCategory(
-        id: String = "cat-keyboards",
-        name: String = "Keyboards"
-    ) = Category(
+    private fun sampleCategory(id: String = "cat-keyboards", name: String = "Keyboards") = Category(
         id = id,
         name = name,
         slug = "keyboards",
@@ -177,9 +170,8 @@ class ProductUseCasesTest {
     @Test
     fun getProductsUseCasePropagatesCancellation() = runTest {
         val fakeRepo = object : ProductRepository {
-            override suspend fun getProducts(page: Int, pageSize: Int, filter: ProductFilter?): Result<PagedResult<Product>> {
+            override suspend fun getProducts(page: Int, pageSize: Int, filter: ProductFilter?): Result<PagedResult<Product>> =
                 throw CancellationException("Operation cancelled")
-            }
             override suspend fun getProductById(id: String): Result<Product> = error("Not implemented")
             override suspend fun getCategories(): Result<List<Category>> = error("Not implemented")
         }

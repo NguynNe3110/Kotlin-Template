@@ -14,17 +14,12 @@ import com.example.base.shared.logging.NoOpLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class GetUsersInput(
-    override val page: Int = 1,
-    override val pageSize: Int = 10
-) : BaseInput, PagingInput
+data class GetUsersInput(override val page: Int = 1, override val pageSize: Int = 10) :
+    BaseInput,
+    PagingInput
 
-data class GetUsersOutput(
-    val users: List<User>,
-    val page: Int = 1,
-    val pageSize: Int = users.size,
-    val hasNext: Boolean = false
-) : BaseOutput {
+data class GetUsersOutput(val users: List<User>, val page: Int = 1, val pageSize: Int = users.size, val hasNext: Boolean = false) :
+    BaseOutput {
     val items: List<User> get() = users
 }
 

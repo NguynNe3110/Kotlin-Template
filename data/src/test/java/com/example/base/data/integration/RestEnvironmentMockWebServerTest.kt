@@ -6,9 +6,6 @@ import com.example.base.data.repository.UserRepositoryImpl
 import com.example.base.shared.error.AppException
 import com.example.base.shared.error.NetworkErrorKind
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.test.runTest
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -17,6 +14,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 
 class RestEnvironmentMockWebServerTest {
     private lateinit var devServer: MockWebServer

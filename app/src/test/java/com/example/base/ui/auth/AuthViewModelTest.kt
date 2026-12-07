@@ -9,12 +9,18 @@ import com.example.base.domain.usecase.auth.GetMeUseCase
 import com.example.base.domain.usecase.auth.LoginUseCase
 import com.example.base.domain.usecase.auth.LogoutUseCase
 import com.example.base.domain.usecase.auth.RegisterUseCase
-import com.example.base.shared.dispatcher.DispatcherProvider
 import com.example.base.shared.error.AppException
 import com.example.base.shared.error.DefaultErrorMapper
 import com.example.base.shared.logging.NoOpLogger
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -26,14 +32,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthViewModelTest {
@@ -46,12 +44,6 @@ class AuthViewModelTest {
     private lateinit var logoutUseCase: LogoutUseCase
     private lateinit var changePasswordUseCase: ChangePasswordUseCase
     private lateinit var viewModel: AuthViewModel
-
-    private class TestDispatcherProvider(private val dispatcher: CoroutineDispatcher) : DispatcherProvider {
-        override val main: CoroutineDispatcher = dispatcher
-        override val io: CoroutineDispatcher = dispatcher
-        override val default: CoroutineDispatcher = dispatcher
-    }
 
     private class FakeAuthRepository : AuthRepository {
         val sessionState = MutableStateFlow<SessionInfo?>(null)
@@ -97,9 +89,8 @@ class AuthViewModelTest {
             return registerResult
         }
 
-        override suspend fun refreshToken(refreshToken: String): Result<TokenPair> {
-            return Result.Success(TokenPair("new-acc", "new-ref", "Bearer", 3600, 604800))
-        }
+        override suspend fun refreshToken(refreshToken: String): Result<TokenPair> =
+            Result.Success(TokenPair("new-acc", "new-ref", "Bearer", 3600, 604800))
 
         override suspend fun getMe(): Result<AuthUser> {
             getMeCallCount++

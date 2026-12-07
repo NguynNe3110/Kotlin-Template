@@ -1,4 +1,5 @@
 import java.net.URI
+import java.net.URISyntaxException
 
 plugins {
     alias(libs.plugins.android.application) // called plugin
@@ -21,15 +22,12 @@ fun validateApiBaseUrl(rawUrl: String, propertyName: String): URI {
         throw GradleException("$propertyName rejected: API base URL must not be blank.")
     }
     val uri = try {
-        val parsed = URI(trimmed)
-        if (!parsed.isAbsolute) {
-            throw GradleException("$propertyName rejected: API base URL must be absolute: '$trimmed'.")
-        }
-        parsed
-    } catch (e: GradleException) {
-        throw e
-    } catch (e: Exception) {
+        URI(trimmed)
+    } catch (e: URISyntaxException) {
         throw GradleException("$propertyName rejected: '$trimmed' is not a valid URI: ${e.message}", e)
+    }
+    if (!uri.isAbsolute) {
+        throw GradleException("$propertyName rejected: API base URL must be absolute: '$trimmed'.")
     }
 
     val scheme = uri.scheme?.lowercase()
@@ -50,7 +48,7 @@ fun isDemoApiUrl(url: String): Boolean {
     val host = try {
         val uri = URI(trimmed)
         uri.host ?: uri.authority?.substringAfter('@')?.substringBefore(':')
-    } catch (e: Exception) {
+    } catch (_: URISyntaxException) {
         null
     }
     return (host != null && host.contains("jsonplaceholder.typicode.com", ignoreCase = true)) ||
@@ -67,8 +65,7 @@ fun isExplicitDemoAllowed(project: Project): Boolean {
     }
 }
 
-fun escapeBuildConfigString(value: String): String =
-    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+fun escapeBuildConfigString(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "com.example.base"
@@ -202,7 +199,8 @@ hilt {
 
 val checkProdReleaseConfig by tasks.registering {
     group = "verification"
-    description = "Validates prodRelease configuration ensuring production release does not point to placeholder/demo API without explicit authorization."
+    description =
+        "Validates prodRelease configuration ensuring production release does not point to placeholder/demo API without explicit authorization."
     doLast {
         val rawProdApiBaseUrl = (project.findProperty("PROD_API_BASE_URL") as? String)
             ?: System.getenv("PROD_API_BASE_URL")
@@ -219,7 +217,7 @@ val checkProdReleaseConfig by tasks.registering {
         if (scheme != "https" && !isLocal && !demoAuthorized) {
             throw GradleException(
                 "prodRelease build rejected: PROD_API_BASE_URL must use HTTPS scheme in production release ('$prodApiBaseUrl'). " +
-                "HTTP is only permitted for local testing or with explicit demo authorization."
+                    "HTTP is only permitted for local testing or with explicit demo authorization."
             )
         }
 
@@ -227,8 +225,8 @@ val checkProdReleaseConfig by tasks.registering {
         if (isDemo && !demoAuthorized) {
             throw GradleException(
                 "prodRelease build rejected: PROD_API_BASE_URL is pointing to placeholder/demo URL ('$prodApiBaseUrl') " +
-                "without explicit demo authorization. Production releases must specify a real production endpoint via " +
-                "PROD_API_BASE_URL or explicitly authorize demo mode with -PallowDemoProd=true, -PALLOW_DEMO_PROD_API=true, or -PDEMO_MODE=true."
+                    "without explicit demo authorization. Production releases must specify a real production endpoint via " +
+                    "PROD_API_BASE_URL or explicitly authorize demo mode with -PallowDemoProd=true, -PALLOW_DEMO_PROD_API=true, or -PDEMO_MODE=true."
             )
         }
     }

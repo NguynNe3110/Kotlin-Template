@@ -13,24 +13,25 @@ class GraphQLErrorMapper {
     /**
      * Maps low-level transport errors (HTTP failure, offline, timeouts).
      */
-    fun mapTransportError(throwable: Throwable): AppException {
-        return when (throwable) {
-            is AppException -> throwable
-            is SocketTimeoutException -> AppException.NetworkError(
-                message = "GraphQL request timed out.",
-                cause = throwable,
-                kind = NetworkErrorKind.Timeout
-            )
-            is IOException -> AppException.NetworkError(
-                message = "GraphQL network connection error.",
-                cause = throwable,
-                kind = NetworkErrorKind.Connection
-            )
-            else -> AppException.UnknownError(
-                message = throwable.localizedMessage ?: "Unknown GraphQL transport error.",
-                cause = throwable
-            )
-        }
+    fun mapTransportError(throwable: Throwable): AppException = when (throwable) {
+        is AppException -> throwable
+
+        is SocketTimeoutException -> AppException.NetworkError(
+            message = "GraphQL request timed out.",
+            cause = throwable,
+            kind = NetworkErrorKind.Timeout
+        )
+
+        is IOException -> AppException.NetworkError(
+            message = "GraphQL network connection error.",
+            cause = throwable,
+            kind = NetworkErrorKind.Connection
+        )
+
+        else -> AppException.UnknownError(
+            message = throwable.localizedMessage ?: "Unknown GraphQL transport error.",
+            cause = throwable
+        )
     }
 
     /**
@@ -50,24 +51,28 @@ class GraphQLErrorMapper {
                 canRetry = false,
                 cause = GraphQLException.ExecutionError(errors)
             )
+
             "FORBIDDEN" -> AppException.ServerError(
                 httpCode = 403,
                 message = primary.message,
                 canRetry = false,
                 cause = GraphQLException.ExecutionError(errors)
             )
+
             "BAD_USER_INPUT", "VALIDATION_ERROR" -> AppException.ValidationError(
                 field = primary.extensions["field"]?.toString(),
                 code = code,
                 message = primary.message,
                 cause = GraphQLException.ExecutionError(errors)
             )
+
             "INTERNAL_SERVER_ERROR" -> AppException.ServerError(
                 httpCode = 500,
                 message = primary.message,
                 canRetry = true,
                 cause = GraphQLException.ExecutionError(errors)
             )
+
             else -> AppException.ServerError(
                 httpCode = null,
                 message = primary.message,

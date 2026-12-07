@@ -1,0 +1,51 @@
+config:
+  validation: true
+  warningsAsErrors: true
+
+# Formatting belongs to Spotless/ktlint. Thresholds account for declarative Compose
+# screens, DI providers and contract suites without baselining individual findings.
+complexity:
+  CyclomaticComplexMethod:
+    threshold: 20
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    threshold: 100
+    ignoreAnnotated: ['Composable', 'Test']
+  LongParameterList:
+    functionThreshold: 10
+    constructorThreshold: 12
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    thresholdInFiles: 30
+    thresholdInClasses: 30
+    thresholdInInterfaces: 20
+    ignoreAnnotatedFunctions: ['Test', 'Provides']
+
+naming:
+  # Related declarations may share a descriptive file name (e.g. RetryPolicy).
+  MatchingDeclarationName:
+    active: false
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+performance:
+  # Android string resources require spreading an argument array.
+  SpreadOperator:
+    excludes: ['**/ui/base/UiText.kt']
+
+style:
+  UseCheckOrError:
+    excludes: ['**/src/test/**']
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    max: 5
+  ThrowsCount:
+    max: 5
+  WildcardImport:
+    active: true

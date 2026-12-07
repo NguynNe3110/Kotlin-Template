@@ -9,10 +9,7 @@ import com.example.base.shared.logging.AppLogger
 import com.example.base.shared.logging.NoOpLogger
 import java.io.Closeable
 
-class AppNavigatorImpl(
-    private val controller: NavHostController,
-    private val logger: AppLogger = NoOpLogger
-) : AppNavigator {
+class AppNavigatorImpl(private val controller: NavHostController, private val logger: AppLogger = NoOpLogger) : AppNavigator {
     override fun navigate(route: AppRoute) {
         val destination = route.toDestination()
         logger.debug("Navigate", mapOf("route" to route::class.simpleName))
@@ -39,7 +36,9 @@ class AppNavigatorImpl(
         val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, arguments ->
             val route = if (destination.route == "todo/{id}") {
                 arguments?.getString("id")?.let(AppRoute::TodoDetail)
-            } else destination.route?.toAppRoute()
+            } else {
+                destination.route?.toAppRoute()
+            }
             route?.let(observer::onDestinationChanged)
         }
         controller.addOnDestinationChangedListener(listener)

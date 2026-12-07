@@ -29,7 +29,5 @@ object ProductRepositoryModule {
 
     @Provides
     @Singleton
-    fun provideProductRepository(
-        impl: ProductRepositoryImpl
-    ): ProductRepository = impl
+    fun provideProductRepository(impl: ProductRepositoryImpl): ProductRepository = impl
 }

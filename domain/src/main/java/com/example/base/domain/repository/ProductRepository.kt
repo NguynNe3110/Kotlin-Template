@@ -20,11 +20,7 @@ interface ProductRepository {
      * @param filter Optional filter parameters.
      * @return [Result] containing [PagedResult] of [Product] on success, or [com.example.base.shared.error.AppException] on failure.
      */
-    suspend fun getProducts(
-        page: Int = 1,
-        pageSize: Int = 10,
-        filter: ProductFilter? = null
-    ): Result<PagedResult<Product>>
+    suspend fun getProducts(page: Int = 1, pageSize: Int = 10, filter: ProductFilter? = null): Result<PagedResult<Product>>
 
     /**
      * Retrieves detail information for a single product by its unique identifier.

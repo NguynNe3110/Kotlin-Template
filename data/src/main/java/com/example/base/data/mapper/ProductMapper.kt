@@ -5,8 +5,8 @@ import com.example.base.data.api.practice.PaginationDto
 import com.example.base.data.api.practice.PracticeApiListResponse
 import com.example.base.data.api.practice.ProductDto
 import com.example.base.domain.model.Category
-import com.example.base.domain.model.PaginationMetadata
 import com.example.base.domain.model.PagedResult
+import com.example.base.domain.model.PaginationMetadata
 import com.example.base.domain.model.Product
 
 /**
@@ -47,35 +47,31 @@ object ProductMapper {
         )
     }
 
-    fun mapCategory(dto: CategoryDto): Category {
-        return Category(
-            id = dto.id,
-            name = dto.name,
-            slug = dto.slug,
-            description = dto.description
-        )
-    }
+    fun mapCategory(dto: CategoryDto): Category = Category(
+        id = dto.id,
+        name = dto.name,
+        slug = dto.slug,
+        description = dto.description
+    )
 
-    fun mapPagination(dto: PaginationDto?): PaginationMetadata {
-        return if (dto != null) {
-            PaginationMetadata(
-                page = dto.page,
-                pageSize = dto.pageSize,
-                totalItems = dto.totalItems,
-                totalPages = dto.totalPages,
-                hasNextPage = dto.hasNextPage,
-                hasPreviousPage = dto.hasPreviousPage
-            )
-        } else {
-            PaginationMetadata(
-                page = 1,
-                pageSize = 10,
-                totalItems = 0,
-                totalPages = 0,
-                hasNextPage = false,
-                hasPreviousPage = false
-            )
-        }
+    fun mapPagination(dto: PaginationDto?): PaginationMetadata = if (dto != null) {
+        PaginationMetadata(
+            page = dto.page,
+            pageSize = dto.pageSize,
+            totalItems = dto.totalItems,
+            totalPages = dto.totalPages,
+            hasNextPage = dto.hasNextPage,
+            hasPreviousPage = dto.hasPreviousPage
+        )
+    } else {
+        PaginationMetadata(
+            page = 1,
+            pageSize = 10,
+            totalItems = 0,
+            totalPages = 0,
+            hasNextPage = false,
+            hasPreviousPage = false
+        )
     }
 
     fun mapPagedProducts(response: PracticeApiListResponse<ProductDto>): PagedResult<Product> {

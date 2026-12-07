@@ -15,7 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-data class ObserveTodosOutput(val todos: List<Todo>) : BaseOutput, List<Todo> by todos
+data class ObserveTodosOutput(val todos: List<Todo>) :
+    BaseOutput,
+    List<Todo> by todos
 
 class ObserveTodosUseCase(
     private val repository: TodoRepository,
@@ -24,8 +26,7 @@ class ObserveTodosUseCase(
     errorMapper: ErrorMapper = DefaultErrorMapper
 ) : BaseFlowUseCase<NoInput, ObserveTodosOutput>(dispatcher, logger, errorMapper) {
 
-    override fun execute(params: NoInput): Flow<ObserveTodosOutput> =
-        repository.getTodosFlow().map { ObserveTodosOutput(it) }
+    override fun execute(params: NoInput): Flow<ObserveTodosOutput> = repository.getTodosFlow().map { ObserveTodosOutput(it) }
 
     operator fun invoke(): Flow<Result<ObserveTodosOutput>> = invoke(NoInput)
 }

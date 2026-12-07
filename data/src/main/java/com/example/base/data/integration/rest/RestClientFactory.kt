@@ -14,34 +14,26 @@ import retrofit2.converter.gson.GsonConverterFactory
  */
 object RestClientFactory {
 
-    fun createOkHttpClient(config: RestEnvironmentConfig): OkHttpClient {
-        return OkHttpClient.Builder()
-            .connectTimeout(config.connectTimeoutMs, TimeUnit.MILLISECONDS)
-            .readTimeout(config.readTimeoutMs, TimeUnit.MILLISECONDS)
-            .build()
-    }
+    fun createOkHttpClient(config: RestEnvironmentConfig): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(config.connectTimeoutMs, TimeUnit.MILLISECONDS)
+        .readTimeout(config.readTimeoutMs, TimeUnit.MILLISECONDS)
+        .build()
 
     fun createRetrofit(
         config: RestEnvironmentConfig,
         okHttpClient: OkHttpClient = createOkHttpClient(config),
         gson: Gson = Gson()
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(config.baseUrl)
-            .client(okHttpClient)
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .build()
-    }
+    ): Retrofit = Retrofit.Builder()
+        .baseUrl(config.baseUrl)
+        .client(okHttpClient)
+        .addConverterFactory(GsonConverterFactory.create(gson))
+        .build()
 
     fun createJsonPlaceholderService(
         config: RestEnvironmentConfig,
         okHttpClient: OkHttpClient = createOkHttpClient(config),
         gson: Gson = Gson()
-    ): JsonPlaceholderService {
-        return createRetrofit(config, okHttpClient, gson).create(JsonPlaceholderService::class.java)
-    }
+    ): JsonPlaceholderService = createRetrofit(config, okHttpClient, gson).create(JsonPlaceholderService::class.java)
 
-    fun createDataErrorMapper(gson: Gson = Gson()): DataErrorMapper {
-        return DataErrorMapper(ApiErrorParser(gson))
-    }
+    fun createDataErrorMapper(gson: Gson = Gson()): DataErrorMapper = DataErrorMapper(ApiErrorParser(gson))
 }

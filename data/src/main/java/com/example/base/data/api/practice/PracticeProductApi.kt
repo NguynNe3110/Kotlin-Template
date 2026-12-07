@@ -30,9 +30,7 @@ interface PracticeProductApi {
      * Retrieves a single product by its unique ID.
      */
     @GET("products/{id}")
-    suspend fun getProductById(
-        @Path("id") id: String
-    ): Response<PracticeApiResponse<ProductDetailDataDto>>
+    suspend fun getProductById(@Path("id") id: String): Response<PracticeApiResponse<ProductDetailDataDto>>
 
     /**
      * Retrieves the list of available categories.

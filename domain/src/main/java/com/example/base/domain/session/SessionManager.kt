@@ -2,11 +2,7 @@ package com.example.base.domain.session
 
 import kotlinx.coroutines.flow.StateFlow
 
-data class AuthSession(
-    val accessToken: String,
-    val refreshToken: String? = null,
-    val userId: String? = null
-)
+data class AuthSession(val accessToken: String, val refreshToken: String? = null, val userId: String? = null)
 
 interface SessionManager {
     val state: StateFlow<SessionState>

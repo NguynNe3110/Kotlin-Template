@@ -1,18 +1,11 @@
 package com.example.base.ui.base
 
-import com.example.base.shared.error.AppException
 import com.example.base.navigation.AppRoute
+import com.example.base.shared.error.AppException
 
 sealed interface UiEffect {
-    data class ShowError(
-        val exception: AppException,
-        val onRetry: (suspend () -> Unit)? = null
-    ) : UiEffect
-    data class ShowDialog(
-        val title: UiText,
-        val exception: AppException,
-        val onRetry: (suspend () -> Unit)? = null
-    ) : UiEffect {
+    data class ShowError(val exception: AppException, val onRetry: (suspend () -> Unit)? = null) : UiEffect
+    data class ShowDialog(val title: UiText, val exception: AppException, val onRetry: (suspend () -> Unit)? = null) : UiEffect {
         constructor(
             title: String,
             exception: AppException,

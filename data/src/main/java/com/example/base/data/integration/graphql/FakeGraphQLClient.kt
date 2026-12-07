@@ -10,9 +10,7 @@ import java.util.Queue
  * In-memory Fake GraphQL client for verifying integration contracts,
  * error separation (transport vs GraphQL vs partial), and domain [Result] mapping.
  */
-class FakeGraphQLClient(
-    private val errorMapper: GraphQLErrorMapper = GraphQLErrorMapper()
-) : GraphQLClient {
+class FakeGraphQLClient(private val errorMapper: GraphQLErrorMapper = GraphQLErrorMapper()) : GraphQLClient {
 
     private sealed interface QueuedResponse {
         data class NetworkError(val throwable: Throwable) : QueuedResponse
@@ -50,10 +48,7 @@ class FakeGraphQLClient(
         )
     }
 
-    fun enqueuePartialData(
-        data: Map<String, Any?>,
-        errors: List<GraphQLError>
-    ) {
+    fun enqueuePartialData(data: Map<String, Any?>, errors: List<GraphQLError>) {
         responseQueue.offer(
             QueuedResponse.GraphResponse(
                 GraphQLResponse(data = data, errors = errors)
@@ -87,6 +82,7 @@ class FakeGraphQLClient(
         val request = requestBuilder(input)
         return when (val networkResult = execute(request)) {
             is Result.Failure -> Result.Failure(networkResult.exception)
+
             is Result.Success -> {
                 val graphResponse = networkResult.data
                 when {
@@ -94,12 +90,14 @@ class FakeGraphQLClient(
                     graphResponse.data == null && graphResponse.hasErrors -> {
                         Result.Failure(errorMapper.mapGraphQLErrors(graphResponse.errors.orEmpty()))
                     }
+
                     // Partial data: data present and errors present
                     graphResponse.isPartial -> {
                         when (policy) {
                             GraphQLPartialDataPolicy.ACCEPT_PARTIAL -> {
                                 Result.Success(responseMapper(graphResponse.data!!))
                             }
+
                             GraphQLPartialDataPolicy.REJECT_ON_ERROR -> {
                                 Result.Failure(
                                     errorMapper.mapPartialDataRejection(
@@ -110,10 +108,12 @@ class FakeGraphQLClient(
                             }
                         }
                     }
+
                     // Full success
                     graphResponse.data != null -> {
                         Result.Success(responseMapper(graphResponse.data))
                     }
+
                     // Neither data nor errors
                     else -> {
                         Result.Failure(

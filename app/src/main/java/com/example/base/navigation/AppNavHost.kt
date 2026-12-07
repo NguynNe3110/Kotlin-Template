@@ -25,11 +25,7 @@ import com.example.base.ui.users.UsersScreen
 import com.example.base.ui.users.UsersViewModel
 
 @Composable
-fun AppNavHost(
-    controller: NavHostController,
-    navigator: AppNavigator,
-    sessionManager: SessionManager
-) {
+fun AppNavHost(controller: NavHostController, navigator: AppNavigator, sessionManager: SessionManager) {
     val sessionState by sessionManager.state.collectAsStateWithLifecycle()
     val isExpired = (sessionState as? SessionState.Ready)?.isExpired == true
     val startDestination = remember(sessionManager) { if (isExpired) "login" else "users" }

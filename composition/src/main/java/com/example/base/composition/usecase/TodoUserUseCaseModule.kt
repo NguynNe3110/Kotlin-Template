@@ -27,8 +27,7 @@ object TodoUserUseCaseModule {
     ): ObserveTodosUseCase = ObserveTodosUseCase(repository, dispatchers.io, logger, errorMapper)
 
     @Provides
-    fun addTodo(repository: TodoRepository, dispatchers: DispatcherProvider): AddTodoUseCase =
-        AddTodoUseCase(repository, dispatchers.io)
+    fun addTodo(repository: TodoRepository, dispatchers: DispatcherProvider): AddTodoUseCase = AddTodoUseCase(repository, dispatchers.io)
 
     @Provides
     fun toggleTodo(repository: TodoRepository, dispatchers: DispatcherProvider): ToggleTodoUseCase =

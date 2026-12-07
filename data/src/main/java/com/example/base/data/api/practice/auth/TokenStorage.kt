@@ -10,33 +10,31 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Thread-safe token and session storage holding reactive [SessionInfo] state.
  */
-class TokenStorage(
-    initialSession: SessionInfo? = null
-) {
-    private val _sessionState = MutableStateFlow<SessionInfo?>(initialSession)
-    val sessionFlow: StateFlow<SessionInfo?> = _sessionState.asStateFlow()
+class TokenStorage(initialSession: SessionInfo? = null) {
+    private val mutableSession = MutableStateFlow<SessionInfo?>(initialSession)
+    val sessionFlow: StateFlow<SessionInfo?> = mutableSession.asStateFlow()
 
     @Synchronized
-    fun getSession(): SessionInfo? = _sessionState.value
+    fun getSession(): SessionInfo? = mutableSession.value
 
     @Synchronized
-    fun getAccessToken(): String? = _sessionState.value?.tokens?.accessToken
+    fun getAccessToken(): String? = mutableSession.value?.tokens?.accessToken
 
     @Synchronized
-    fun getRefreshToken(): String? = _sessionState.value?.tokens?.refreshToken
+    fun getRefreshToken(): String? = mutableSession.value?.tokens?.refreshToken
 
     @Synchronized
     fun saveSession(session: SessionInfo) {
-        _sessionState.value = session
+        mutableSession.value = session
     }
 
     @Synchronized
     fun updateTokens(tokens: TokenPair) {
-        val current = _sessionState.value
+        val current = mutableSession.value
         if (current != null) {
-            _sessionState.value = current.copy(tokens = tokens)
+            mutableSession.value = current.copy(tokens = tokens)
         } else {
-            _sessionState.value = SessionInfo(
+            mutableSession.value = SessionInfo(
                 user = AuthUser(id = "", email = "", name = "", role = ""),
                 tokens = tokens
             )
@@ -45,6 +43,6 @@ class TokenStorage(
 
     @Synchronized
     fun clearSession() {
-        _sessionState.value = null
+        mutableSession.value = null
     }
 }

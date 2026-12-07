@@ -1,3 +1,6 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.shared.extension
 
 import com.example.base.shared.error.AppException
@@ -9,15 +12,12 @@ fun <T> Result<T>.getOrThrow(): T = when (this) {
     is Result.Failure -> throw exception
 }
 
-suspend inline fun <T> runCatchingApp(
-    crossinline action: suspend () -> T
-): Result<T> {
-    return try {
-        Result.Success(action())
-    } catch (throwable: Throwable) {
-        if (throwable is CancellationException) throw throwable
-        Result.Failure(AppException.from(throwable))
-    }
+suspend inline fun <T> runCatchingApp(crossinline action: suspend () -> T): Result<T> = try {
+    Result.Success(action())
+} catch (cancellation: CancellationException) {
+    throw cancellation
+} catch (throwable: Throwable) {
+    Result.Failure(AppException.from(throwable))
 }
 
 /**
@@ -37,16 +37,12 @@ inline fun <T> Result<T>.onFailure(action: (exception: AppException) -> Unit): R
     return this
 }
 
-inline fun <T, R> Result<T>.map(transform: (value: T) -> R): Result<R> {
-    return when (this) {
-        is Result.Success -> Result.Success(transform(data))
-        is Result.Failure -> Result.Failure(exception)
-    }
+inline fun <T, R> Result<T>.map(transform: (value: T) -> R): Result<R> = when (this) {
+    is Result.Success -> Result.Success(transform(data))
+    is Result.Failure -> Result.Failure(exception)
 }
 
-inline fun <T, R> Result<T>.flatMap(transform: (value: T) -> Result<R>): Result<R> {
-    return when (this) {
-        is Result.Success -> transform(data)
-        is Result.Failure -> Result.Failure(exception)
-    }
+inline fun <T, R> Result<T>.flatMap(transform: (value: T) -> Result<R>): Result<R> = when (this) {
+    is Result.Success -> transform(data)
+    is Result.Failure -> Result.Failure(exception)
 }

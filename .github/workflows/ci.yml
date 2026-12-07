@@ -1,61 +1,64 @@
-name: CI
+name: Quality checks
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
   pull_request:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    name: Build & Verify Architecture
+  check:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Formatting
+            task: spotlessCheck
+          - name: Static analysis
+            task: detektCheck
+          - name: Architecture and module boundaries
+            task: architectureCheck
+          - name: Unit tests
+            task: unitTest
+          - name: Android lint
+            task: lintCheck
+          - name: Debug APKs
+            task: assembleCheck
+          - name: Convention plugin tests
+            task: buildLogicCheck
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Verify Module Boundaries
-        run: ./gradlew verifyModuleBoundaries
-
-      - name: Run Core JVM Unit Tests
-        run: ./gradlew :domain:test :data:test :shared:test
-
-      - name: Run Composition Unit Tests (Debug)
-        run: ./gradlew :composition:testDebugUnitTest
-
-      - name: Run App Unit Tests (Dev & Prod)
-        run: ./gradlew :app:testDevDebugUnitTest :app:testProdDebugUnitTest
-
-      - name: Assemble APKs (DevDebug & ProdDebug)
-        run: ./gradlew :app:assembleDevDebug :app:assembleProdDebug
-
-      - name: Upload Test Reports
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-34' 'build-tools;35.0.0'
+      - name: Run ${{ matrix.name }}
+        run: bash ./gradlew ${{ matrix.task }} --stacktrace --console=plain
+      - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
+          name: reports-${{ matrix.task }}
           path: |
-            domain/build/reports/tests/
-            data/build/reports/tests/
-            shared/build/reports/tests/
-            composition/build/reports/tests/
-            app/build/reports/tests/
+            **/build/reports/
+            **/build/test-results/
+            app/build/outputs/apk/**/debug/*.apk
+          if-no-files-found: ignore
           retention-days: 7

@@ -8,6 +8,10 @@ import com.example.base.domain.session.AuthSession
 import com.example.base.domain.session.SessionManager
 import com.example.base.domain.session.SessionState
 import java.io.IOException
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertSame
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -18,10 +22,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertSame
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataStoreSessionFailureTest {

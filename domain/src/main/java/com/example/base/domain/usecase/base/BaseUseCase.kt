@@ -1,3 +1,6 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.domain.usecase.base
 
 import com.example.base.shared.error.DefaultErrorMapper
@@ -27,8 +30,9 @@ abstract class BaseUseCase<in I : BaseInput, out O : BaseOutput>(
                 Result.Success(execute(params)).also {
                     logger.debug("UseCase succeeded", mapOf("useCase" to this@BaseUseCase::class.simpleName))
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (throwable: Throwable) {
-                if (throwable is CancellationException) throw throwable
                 logger.error("UseCase failed", throwable)
                 Result.Failure(errorMapper.map(throwable))
             }

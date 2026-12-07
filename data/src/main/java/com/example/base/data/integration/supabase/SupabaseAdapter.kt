@@ -26,4 +26,6 @@ interface SupabaseDatabaseAdapter {
 /**
  * Unified Supabase client adapter combining Auth and Database capabilities.
  */
-interface SupabaseAdapter : SupabaseAuthAdapter, SupabaseDatabaseAdapter
+interface SupabaseAdapter :
+    SupabaseAuthAdapter,
+    SupabaseDatabaseAdapter

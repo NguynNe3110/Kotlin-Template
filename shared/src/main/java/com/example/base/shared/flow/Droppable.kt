@@ -1,13 +1,16 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.shared.flow
 
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Handle for a droppable action without parameters.
@@ -49,12 +52,8 @@ interface DroppableHandler<in T> : (T) -> Unit {
  * @param onError Optional callback for handling unhandled exceptions thrown by [action].
  * @param action Suspending action to execute.
  */
-fun droppable(
-    scope: CoroutineScope,
-    onError: ((Throwable) -> Unit)? = null,
-    action: suspend () -> Unit
-): DroppableAction {
-    return object : DroppableAction {
+fun droppable(scope: CoroutineScope, onError: ((Throwable) -> Unit)? = null, action: suspend () -> Unit): DroppableAction =
+    object : DroppableAction {
         private val _isRunning = AtomicBoolean(false)
         private val _activeJob = AtomicReference<Job?>(null)
 
@@ -69,8 +68,9 @@ fun droppable(
                 val job = scope.launch {
                     try {
                         action()
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
                     } catch (throwable: Throwable) {
-                        if (throwable is CancellationException) throw throwable
                         if (onError != null) onError(throwable) else throw throwable
                     } finally {
                         _isRunning.set(false)
@@ -83,17 +83,12 @@ fun droppable(
             }
         }
     }
-}
 
 /**
  * Parameterized overload of [droppable].
  */
-fun <T> droppable(
-    scope: CoroutineScope,
-    onError: ((Throwable) -> Unit)? = null,
-    action: suspend (T) -> Unit
-): DroppableHandler<T> {
-    return object : DroppableHandler<T> {
+fun <T> droppable(scope: CoroutineScope, onError: ((Throwable) -> Unit)? = null, action: suspend (T) -> Unit): DroppableHandler<T> =
+    object : DroppableHandler<T> {
         private val _isRunning = AtomicBoolean(false)
         private val _activeJob = AtomicReference<Job?>(null)
 
@@ -108,8 +103,9 @@ fun <T> droppable(
                 val job = scope.launch {
                     try {
                         action(param)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
                     } catch (throwable: Throwable) {
-                        if (throwable is CancellationException) throw throwable
                         if (onError != null) onError(throwable) else throw throwable
                     } finally {
                         _isRunning.set(false)
@@ -122,16 +118,12 @@ fun <T> droppable(
             }
         }
     }
-}
 
 /**
  * Collects elements from this [Flow] on [scope], dropping any upstream emissions that arrive
  * while [action] is actively executing for a previous item.
  */
-fun <T> Flow<T>.droppable(
-    scope: CoroutineScope,
-    action: suspend (T) -> Unit
-): Job = scope.launch {
+fun <T> Flow<T>.droppable(scope: CoroutineScope, action: suspend (T) -> Unit): Job = scope.launch {
     var activeJob: Job? = null
     collect { value ->
         if (activeJob == null || activeJob?.isCompleted == true) {
@@ -146,9 +138,7 @@ fun <T> Flow<T>.droppable(
  * Transforms upstream elements by applying [transform], dropping any upstream emissions
  * that arrive while a previous [transform] is still actively executing.
  */
-fun <T, R> Flow<T>.droppableTransform(
-    transform: suspend (T) -> R
-): Flow<R> = channelFlow {
+fun <T, R> Flow<T>.droppableTransform(transform: suspend (T) -> R): Flow<R> = channelFlow {
     var activeJob: Job? = null
     collect { value ->
         if (activeJob == null || activeJob?.isCompleted == true) {

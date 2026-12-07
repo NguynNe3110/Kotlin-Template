@@ -38,7 +38,8 @@ open class BaseViewModel(
     protected val errorMapper: ErrorMapper = DefaultErrorMapper,
     val loadingManager: LoadingManager = LoadingManager(),
     val actionRunner: ActionRunner = ActionRunner(loadingManager = loadingManager, errorMapper = errorMapper)
-) : ViewModel(), ScreenUiController {
+) : ViewModel(),
+    ScreenUiController {
 
     override val loadingKeys: StateFlow<Map<LoadingKey, Int>> = loadingManager.loadingKeys
 
@@ -61,14 +62,12 @@ open class BaseViewModel(
         }
     }
 
-    protected fun launchWithLoading(
-        key: LoadingKey = LoadingKey.Initial,
-        block: suspend CoroutineScope.() -> Unit
-    ): Job = viewModelScope.launch(exceptionHandler) {
-        loadingManager.withLoading(key) {
-            block()
+    protected fun launchWithLoading(key: LoadingKey = LoadingKey.Initial, block: suspend CoroutineScope.() -> Unit): Job =
+        viewModelScope.launch(exceptionHandler) {
+            loadingManager.withLoading(key) {
+                block()
+            }
         }
-    }
 
     protected fun <T> launchOperation(
         key: LoadingKey? = LoadingKey.Initial,
@@ -102,7 +101,9 @@ open class BaseViewModel(
                         )
                         Unit
                     }
-                } else null
+                } else {
+                    null
+                }
 
                 presentError(error, effectiveMode, onRetry)
             },
@@ -118,11 +119,7 @@ open class BaseViewModel(
         presentError(exception, mode, onRetry)
     }
 
-    private fun presentError(
-        error: AppException,
-        mode: ErrorPresentationMode,
-        onRetry: (suspend () -> Unit)?
-    ) {
+    private fun presentError(error: AppException, mode: ErrorPresentationMode, onRetry: (suspend () -> Unit)?) {
         when (mode) {
             ErrorPresentationMode.Auto -> {
                 if (error is AppException.ValidationError) {
@@ -131,23 +128,29 @@ open class BaseViewModel(
                     enqueue(UiEffect.ShowError(error, onRetry))
                 }
             }
+
             is ErrorPresentationMode.Dialog -> {
                 enqueue(UiEffect.ShowDialog(mode.title, error, onRetry))
             }
+
             ErrorPresentationMode.Snackbar -> {
                 enqueue(UiEffect.ShowError(error, onRetry))
             }
+
             is ErrorPresentationMode.Inline -> {
                 mode.onInlineError(error)
             }
+
             is ErrorPresentationMode.ScreenError -> {
                 mode.onScreenError(error)
             }
+
             is ErrorPresentationMode.Custom -> {
                 viewModelScope.launch {
                     mode.handler(error, onRetry)
                 }
             }
+
             ErrorPresentationMode.None -> Unit
         }
     }

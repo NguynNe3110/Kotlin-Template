@@ -27,21 +27,21 @@ import com.example.base.domain.usecase.base.NoOutput
 import com.example.base.domain.usecase.base.PageResult
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.single
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.single
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 class UseCaseContractsTest {
 
@@ -287,9 +287,7 @@ class UseCaseContractsTest {
     // -------------------------------------------------------------
     // Test doubles
     // -------------------------------------------------------------
-    private class FakeTodoRepository(
-        initialTodos: List<Todo> = emptyList()
-    ) : TodoRepository {
+    private class FakeTodoRepository(initialTodos: List<Todo> = emptyList()) : TodoRepository {
         private val todos = initialTodos.toMutableList()
         private val todosFlow = MutableSharedFlow<List<Todo>>(replay = 1).apply {
             tryEmit(todos.toList())
@@ -316,9 +314,7 @@ class UseCaseContractsTest {
         }
     }
 
-    private class FakeUserRepository(
-        private val users: List<User>
-    ) : UserRepository {
+    private class FakeUserRepository(private val users: List<User>) : UserRepository {
         override suspend fun getUsers(page: Int, pageSize: Int): Result<PageResult<User>> {
             val fromIndex = (page - 1) * pageSize
             val toIndex = minOf(fromIndex + pageSize, users.size)

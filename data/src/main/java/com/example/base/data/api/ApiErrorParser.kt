@@ -11,9 +11,7 @@ import okhttp3.ResponseBody
  * Tolerant parser for typical REST error envelopes.
  * Parsing an error body must never hide the original HTTP failure.
  */
-class ApiErrorParser(
-    @Suppress("UNUSED_PARAMETER") private val gson: Gson
-) {
+class ApiErrorParser(@Suppress("UNUSED_PARAMETER") private val gson: Gson) {
     fun parse(body: ResponseBody?): ApiErrorBody? = runCatching {
         body?.string()?.takeIf(String::isNotBlank)?.let(::parse)
     }.getOrNull()
@@ -35,6 +33,7 @@ class ApiErrorParser(
             errors.isJsonObject -> errors.asJsonObject.entrySet().mapNotNull { (field, value) ->
                 value.toMessages().takeIf(List<String>::isNotEmpty)?.let { field to it }
             }.toMap()
+
             errors.isJsonArray -> errors.asJsonArray.mapNotNull { violation ->
                 if (!violation.isJsonObject) return@mapNotNull null
                 val item = violation.asJsonObject
@@ -42,6 +41,7 @@ class ApiErrorParser(
                 val messages = item.get("message")?.toMessages().orEmpty()
                 messages.takeIf(List<String>::isNotEmpty)?.let { field to it }
             }.groupBy({ it.first }, { it.second }).mapValues { (_, groups) -> groups.flatten().distinct() }
+
             else -> emptyMap()
         }
     }

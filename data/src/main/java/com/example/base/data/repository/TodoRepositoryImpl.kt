@@ -15,15 +15,10 @@ import kotlinx.coroutines.flow.map
  * Repository Implementation kết nối DataSource và chuyển đổi DTO sang Domain Model.
  * Bắt các lỗi kỹ thuật và đóng gói vào `Result<T>`.
  */
-class TodoRepositoryImpl(
-    private val dataSource: TodoDataSource,
-    private val logger: AppLogger = NoOpLogger
-) : TodoRepository {
+class TodoRepositoryImpl(private val dataSource: TodoDataSource, private val logger: AppLogger = NoOpLogger) : TodoRepository {
 
-    override fun getTodosFlow(): Flow<List<Todo>> {
-        return dataSource.getTodosFlow().map { dtos ->
-            TodoMapper.toDomainList(dtos)
-        }
+    override fun getTodosFlow(): Flow<List<Todo>> = dataSource.getTodosFlow().map { dtos ->
+        TodoMapper.toDomainList(dtos)
     }
 
     override suspend fun getTodos(): Result<List<Todo>> {
@@ -50,4 +45,3 @@ class TodoRepositoryImpl(
         }
     }
 }
-

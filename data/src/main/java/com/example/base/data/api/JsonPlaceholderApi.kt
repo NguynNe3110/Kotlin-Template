@@ -16,8 +16,5 @@ data class JsonPlaceholderUserDto(
 /** Retrofit contract for the public JSONPlaceholder host. */
 interface JsonPlaceholderService {
     @GET("users")
-    suspend fun getUsers(
-        @Query("_page") page: Int = 1,
-        @Query("_limit") pageSize: Int = 10
-    ): Response<List<JsonPlaceholderUserDto>>
+    suspend fun getUsers(@Query("_page") page: Int = 1, @Query("_limit") pageSize: Int = 10): Response<List<JsonPlaceholderUserDto>>
 }

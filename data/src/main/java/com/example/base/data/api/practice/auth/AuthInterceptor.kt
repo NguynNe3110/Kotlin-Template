@@ -1,6 +1,7 @@
 package com.example.base.data.api.practice.auth
 
 import com.example.base.domain.model.TokenPair
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -16,10 +17,7 @@ import okhttp3.Response
  *   - Atomically updates [TokenStorage] and replays the original request with the new access token.
  *   - Clears session on refresh failure (e.g., token revoked, reused, or expired).
  */
-class AuthInterceptor(
-    private val tokenStorage: TokenStorage,
-    private val authApiProvider: () -> PracticeAuthApi
-) : Interceptor {
+class AuthInterceptor(private val tokenStorage: TokenStorage, private val authApiProvider: () -> PracticeAuthApi) : Interceptor {
 
     constructor(tokenStorage: TokenStorage, authApi: PracticeAuthApi) : this(
         tokenStorage = tokenStorage,
@@ -28,13 +26,15 @@ class AuthInterceptor(
 
     private val refreshLock = Any()
 
+    // Refresh failures from transport/decoding clear the session; cancellation must propagate.
+    @Suppress("TooGenericExceptionCaught", "ReturnCount")
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
         val path = originalRequest.url.encodedPath
 
         val isPublicAuthEndpoint = path.contains("auth/login") ||
-                path.contains("auth/register") ||
-                path.contains("auth/refresh")
+            path.contains("auth/register") ||
+            path.contains("auth/refresh")
 
         if (isPublicAuthEndpoint) {
             return chain.proceed(originalRequest)
@@ -99,7 +99,10 @@ class AuthInterceptor(
                         tokenStorage.clearSession()
                         return response
                     }
-                } catch (e: Exception) {
+                } catch (cancellation: CancellationException) {
+                    response.close()
+                    throw cancellation
+                } catch (_: Exception) {
                     tokenStorage.clearSession()
                     return response
                 }

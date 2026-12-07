@@ -8,25 +8,29 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import retrofit2.HttpException
 
-class DataErrorMapper(
-    private val errorParser: ApiErrorParser
-) : ErrorMapper {
-    override fun map(throwable: Throwable): AppException {
-        return when (throwable) {
-            is AppException -> throwable
-            is HttpException -> mapHttpException(throwable)
-            is EmptyResponseBodyException -> AppException.ParseError(cause = throwable)
-            is JsonParseException, is MalformedJsonException -> AppException.ParseError(cause = throwable)
-            // Retrofit's Gson TypeAdapter can expose JSON shape mismatches directly as IllegalStateException.
-            is IllegalStateException -> AppException.ParseError(cause = throwable)
-            is SocketTimeoutException -> AppException.NetworkError(
-                kind = com.example.base.shared.error.NetworkErrorKind.Timeout,
-                cause = throwable
-            )
-            is IOException -> AppException.NetworkError(cause = throwable)
-            is IllegalArgumentException -> AppException.ParseError(cause = throwable)
-            else -> AppException.from(throwable)
-        }
+class DataErrorMapper(private val errorParser: ApiErrorParser) : ErrorMapper {
+    override fun map(throwable: Throwable): AppException = when (throwable) {
+        is AppException -> throwable
+
+        is HttpException -> mapHttpException(throwable)
+
+        is EmptyResponseBodyException -> AppException.ParseError(cause = throwable)
+
+        is JsonParseException, is MalformedJsonException -> AppException.ParseError(cause = throwable)
+
+        // Retrofit's Gson TypeAdapter can expose JSON shape mismatches directly as IllegalStateException.
+        is IllegalStateException -> AppException.ParseError(cause = throwable)
+
+        is SocketTimeoutException -> AppException.NetworkError(
+            kind = com.example.base.shared.error.NetworkErrorKind.Timeout,
+            cause = throwable
+        )
+
+        is IOException -> AppException.NetworkError(cause = throwable)
+
+        is IllegalArgumentException -> AppException.ParseError(cause = throwable)
+
+        else -> AppException.from(throwable)
     }
 
     private fun mapHttpException(exception: HttpException): AppException {
@@ -39,12 +43,14 @@ class DataErrorMapper(
                 canRetry = false,
                 cause = exception
             )
+
             statusCode >= 500 -> AppException.ServerError(
                 httpCode = statusCode,
                 message = serverError?.message ?: "Máy chủ tạm thời không khả dụng.",
                 canRetry = true,
                 cause = exception
             )
+
             else -> AppException.ServerError(
                 httpCode = statusCode,
                 message = serverError?.message ?: "Yêu cầu không hợp lệ.",

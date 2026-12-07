@@ -1,3 +1,6 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.data.repository
 
 import com.example.base.data.api.practice.PracticeDataErrorMapper
@@ -24,11 +27,7 @@ class ProductRepositoryImpl(
     private val logger: AppLogger = NoOpLogger
 ) : ProductRepository {
 
-    override suspend fun getProducts(
-        page: Int,
-        pageSize: Int,
-        filter: ProductFilter?
-    ): Result<PagedResult<Product>> {
+    override suspend fun getProducts(page: Int, pageSize: Int, filter: ProductFilter?): Result<PagedResult<Product>> {
         logger.info("Loading products from Practice API", mapOf("page" to page, "pageSize" to pageSize))
         return try {
             val response = api.getProducts(
@@ -44,8 +43,9 @@ class ProductRepositoryImpl(
 
             val pagedResult = ProductMapper.mapPagedProducts(response)
             Result.Success(pagedResult)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Failed to load products from Practice API", throwable)
             Result.Failure(errorMapper.map(throwable))
         }
@@ -57,8 +57,9 @@ class ProductRepositoryImpl(
             val response = api.getProductById(id).requireBody("GET /products/$id")
             val product = ProductMapper.mapProduct(response.data.product)
             Result.Success(product)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Failed to load product by id=$id from Practice API", throwable)
             Result.Failure(errorMapper.map(throwable))
         }
@@ -70,8 +71,9 @@ class ProductRepositoryImpl(
             val response = api.getCategories().requireBody("GET /categories")
             val categories = response.data.items.map(ProductMapper::mapCategory)
             Result.Success(categories)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Failed to load categories from Practice API", throwable)
             Result.Failure(errorMapper.map(throwable))
         }

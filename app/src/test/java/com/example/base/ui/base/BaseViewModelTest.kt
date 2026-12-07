@@ -5,6 +5,14 @@ import com.example.base.resources.R
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
 import com.example.base.shared.retry.RetryConfig
+import com.example.base.testing.retainForCleanup
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,13 +22,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BaseViewModelTest {
@@ -35,8 +36,7 @@ class BaseViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun model() =
-        TestViewModel().also { store.put("model", it) }
+    private fun model() = TestViewModel().also { store.retainForCleanup("model", it) }
 
     @Test
     fun retainsOneErrorUntilAcknowledgedWithoutAnActiveScreen() = runTest {
@@ -170,23 +170,23 @@ class BaseViewModelTest {
         var actionCalls = 0
         var failureCallbacks = 0
 
-        fun fail(
-            allowRetry: Boolean = false,
-            attempts: Int = 3,
-            exception: AppException = AppException.NetworkError()
-        ): Job = launchOperation<Unit>(
-            retryConfig = RetryConfig(maxAttempts = attempts),
-            allowRetry = allowRetry,
-            action = { actionCalls++; Result.Failure(exception) },
-            onFailure = { failureCallbacks++ }
-        )
+        fun fail(allowRetry: Boolean = false, attempts: Int = 3, exception: AppException = AppException.NetworkError()): Job =
+            launchOperation<Unit>(
+                retryConfig = RetryConfig(maxAttempts = attempts),
+                allowRetry = allowRetry,
+                action = {
+                    actionCalls++
+                    Result.Failure(exception)
+                },
+                onFailure = { failureCallbacks++ }
+            )
 
-        fun failWithMode(
-            mode: ErrorPresentationMode,
-            exception: AppException = AppException.NetworkError()
-        ): Job = launchOperation<Unit>(
+        fun failWithMode(mode: ErrorPresentationMode, exception: AppException = AppException.NetworkError()): Job = launchOperation<Unit>(
             errorPresentation = mode,
-            action = { actionCalls++; Result.Failure(exception) },
+            action = {
+                actionCalls++
+                Result.Failure(exception)
+            },
             onFailure = { failureCallbacks++ }
         )
 

@@ -7,16 +7,16 @@ import com.example.base.data.repository.UserRepositoryImpl
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
 import com.google.gson.Gson
-import kotlinx.coroutines.test.runTest
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class JsonPlaceholderApiTest {
     private val server = MockWebServer().apply { start() }
@@ -32,9 +32,11 @@ class JsonPlaceholderApiTest {
 
     @Test
     fun decodesUsersAndSendsPaginationWithoutCredentials() = runTest {
-        server.enqueue(MockResponse().setBody(
-            """[{"id":1,"name":"Leanne Graham","username":"Bret","email":"leanne@example.com"}]"""
-        ))
+        server.enqueue(
+            MockResponse().setBody(
+                """[{"id":1,"name":"Leanne Graham","username":"Bret","email":"leanne@example.com"}]"""
+            )
+        )
 
         val result = repository.getUsers(2, 5)
         val page = (result as Result.Success).data

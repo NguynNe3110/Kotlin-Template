@@ -13,9 +13,9 @@ import com.example.base.shared.logging.NoOpLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class GetCategoriesOutput(
-    val categories: List<Category>
-) : BaseOutput, List<Category> by categories
+data class GetCategoriesOutput(val categories: List<Category>) :
+    BaseOutput,
+    List<Category> by categories
 
 class GetCategoriesUseCase(
     private val repository: ProductRepository,

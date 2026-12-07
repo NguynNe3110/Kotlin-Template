@@ -16,12 +16,12 @@ import com.example.base.ui.base.BaseViewModel
 import com.example.base.ui.base.UiEffect
 import com.example.base.ui.base.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * ViewModel managing Authentication and User Profile (REST-3 & REST-4).
@@ -131,12 +131,16 @@ class AuthViewModel @Inject constructor(
         val emailError = if (state.email.isBlank()) {
             isValid = false
             "Email cannot be blank"
-        } else null
+        } else {
+            null
+        }
 
         val passwordError = if (state.password.isBlank()) {
             isValid = false
             "Password cannot be blank"
-        } else null
+        } else {
+            null
+        }
 
         _uiState.update { it.copy(emailError = emailError, passwordError = passwordError) }
         return isValid
@@ -149,17 +153,23 @@ class AuthViewModel @Inject constructor(
         val nameError = if (state.name.isBlank()) {
             isValid = false
             "Name cannot be blank"
-        } else null
+        } else {
+            null
+        }
 
         val emailError = if (state.email.isBlank()) {
             isValid = false
             "Email cannot be blank"
-        } else null
+        } else {
+            null
+        }
 
         val passwordError = if (state.password.isBlank()) {
             isValid = false
             "Password cannot be blank"
-        } else null
+        } else {
+            null
+        }
 
         _uiState.update {
             it.copy(nameError = nameError, emailError = emailError, passwordError = passwordError)
@@ -191,6 +201,7 @@ class AuthViewModel @Inject constructor(
                     }
                     onSuccess?.invoke()
                 }
+
                 is Result.Failure -> {
                     _uiState.update { it.copy(isSubmitting = false, submitError = result.exception) }
                     emitError(result.exception)
@@ -219,6 +230,7 @@ class AuthViewModel @Inject constructor(
                     }
                     onSuccess?.invoke()
                 }
+
                 is Result.Failure -> {
                     _uiState.update { it.copy(isSubmitting = false, submitError = result.exception) }
                     emitError(result.exception)
@@ -242,6 +254,7 @@ class AuthViewModel @Inject constructor(
                         )
                     }
                 }
+
                 is Result.Failure -> {
                     _uiState.update {
                         it.copy(
@@ -339,6 +352,7 @@ class AuthViewModel @Inject constructor(
                     enqueue(UiEffect.ShowMessage("Password changed successfully"))
                     onSuccess?.invoke()
                 }
+
                 is Result.Failure -> {
                     _uiState.update {
                         it.copy(

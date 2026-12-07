@@ -1,12 +1,12 @@
 package com.example.base.data
 
 import com.example.base.data.datasource.InMemoryTodoDataSource
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class InMemoryTodoDataSourceTest {
     @Test

@@ -1,10 +1,9 @@
 package com.example.base.composition
 
-import com.example.base.composition.product.ProductNetworkModule
 import com.example.base.composition.product.PracticeRetrofit
+import com.example.base.composition.product.ProductNetworkModule
 import com.example.base.composition.repository.ProductRepositoryModule
 import com.example.base.composition.usecase.ProductUseCaseModule
-
 import com.example.base.data.api.practice.PracticeDataErrorMapper
 import com.example.base.data.api.practice.PracticeProductApi
 import com.example.base.data.repository.ProductRepositoryImpl
@@ -14,14 +13,14 @@ import com.example.base.shared.error.DefaultErrorMapper
 import com.example.base.shared.logging.NoOpLogger
 import com.google.gson.Gson
 import dagger.Module
-import okhttp3.OkHttpClient
-import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Qualifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import okhttp3.OkHttpClient
+import retrofit2.converter.gson.GsonConverterFactory
 
 class ProductCompositionTest {
 

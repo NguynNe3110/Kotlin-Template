@@ -3,17 +3,17 @@ package com.example.base.session
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.example.base.domain.session.AuthSession
 import com.example.base.domain.session.SessionState
-import kotlinx.coroutines.flow.first
 import java.io.File
-import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.assertIs
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 class DataStoreSessionManagerTest {
     @get:Rule

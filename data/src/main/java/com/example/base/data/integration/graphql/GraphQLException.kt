@@ -12,7 +12,8 @@ sealed class GraphQLException(
     override val retryable: Boolean = false,
     override val code: String? = null,
     val errors: List<GraphQLError> = emptyList()
-) : Exception(message, cause), AppFailure {
+) : Exception(message, cause),
+    AppFailure {
 
     /**
      * GraphQL execution failure returned by the GraphQL engine (e.g. query validation error, resolver failure).

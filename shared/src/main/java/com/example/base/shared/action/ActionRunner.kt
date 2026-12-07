@@ -1,3 +1,6 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.shared.action
 
 import com.example.base.shared.error.AppException
@@ -70,6 +73,7 @@ class ActionRunner(
                     onSuccess?.invoke(outcome.data)
                     outcome
                 }
+
                 is Result.Failure -> {
                     val error = errorMapper.map(outcome.exception)
                     onFailure?.invoke(error)
@@ -98,20 +102,19 @@ class ActionRunner(
         onSuccess: (suspend (T) -> Unit)? = null,
         onFailure: (suspend (AppException) -> Unit)? = null,
         action: suspend () -> T
-    ): Result<T> {
-        return execute(
-            key = key,
-            retryConfig = retryConfig,
-            allowRetry = allowRetry,
-            onSuccess = onSuccess,
-            onFailure = onFailure
-        ) {
-            try {
-                Result.Success(action())
-            } catch (throwable: Throwable) {
-                if (throwable is CancellationException) throw throwable
-                Result.Failure(errorMapper.map(throwable))
-            }
+    ): Result<T> = execute(
+        key = key,
+        retryConfig = retryConfig,
+        allowRetry = allowRetry,
+        onSuccess = onSuccess,
+        onFailure = onFailure
+    ) {
+        try {
+            Result.Success(action())
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (throwable: Throwable) {
+            Result.Failure(errorMapper.map(throwable))
         }
     }
 

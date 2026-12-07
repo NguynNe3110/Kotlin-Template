@@ -17,6 +17,13 @@
   <a href="CONTRIBUTING.md">Đóng góp</a> · <a href="LICENSE">MIT License</a>
 </p>
 
+Chạy `./gradlew qualityCheck` (Windows: `.\gradlew.bat qualityCheck`) để kiểm tra đầy đủ 7 nhóm như CI:
+format, Detekt, kiến trúc/package và ranh giới module, unit test, Android lint, build APK debug và test convention plugin.
+Cấu hình dùng chung nằm trong `build-logic/`; `./gradlew spotlessApply` tự động format Kotlin/Gradle.
+Test kiến trúc và test plugin Gradle cũng nằm trong folder này; ứng dụng vẫn giữ sáu module theo layer.
+Xem [hướng dẫn kiểm tra](docs/testing.md) để chạy từng nhóm và đọc báo cáo.
+
+
 ## Base này giải quyết điều gì?
 
 Khi bắt đầu một ứng dụng, những quyết định quan trọng thường nằm ở cách chia trách nhiệm:
@@ -61,7 +68,7 @@ Hilt wiring trong composition, app giữ entry points, ViewModel theo lifecycle,
 | CI & Kiểm thử | GitHub Actions workflow, Kotlin/JUnit, coroutine test (runTest), MockWebServer, Robolectric |
 
 Các phiên bản khai báo hiện tại: Kotlin **2.0.21**, Hilt **2.51.1**, Coroutines **1.8.0**,
-Retrofit **2.11.0**, Navigation Compose **2.8.9**, Gradle **9.4.1**, AGP **8.3.1**.
+Retrofit **2.11.0**, Navigation Compose **2.8.9**, Gradle **8.14.3**, AGP **8.8.2**.
 Xem [version catalog](gradle/libs.versions.toml) để biết toàn bộ dependency.
 Gradle có thể resolve phiên bản AndroidX cao hơn qua dependency bắc cầu.
 
@@ -70,7 +77,7 @@ Gradle có thể resolve phiên bản AndroidX cao hơn qua dependency bắc c�
 ### Yêu cầu
 
 - **JDK 21** để chạy Gradle và toàn bộ test; bytecode vẫn target JVM 17.
-- Android Studio, Android SDK **34**, Build Tools **34.0.0**.
+- Android Studio, Android SDK **34**, Build Tools **35.0.0**.
 - Emulator hoặc thiết bị Android **API 24** trở lên để chạy app.
 - Internet cho lần tải dependency đầu tiên và màn Users.
 
@@ -135,8 +142,8 @@ Screen/ViewModel dùng contract và use case của domain. App không dependency
 Domain không phụ thuộc Compose, NavController, DataStore, Retrofit hoặc Hilt.
 
 Task `verifyModuleBoundaries` kiểm tra project dependency, bao gồm cấu hình test, và chạy cùng `check`.
-Task còn chặn app tham chiếu data/network implementation và UI tham chiếu composition wiring.
-Đây là source check bổ sung cho module boundaries, chưa phải phân tích ngữ nghĩa kiến trúc toàn diện.
+Task `architectureCheck` bổ sung kiểm tra Konsist cho package, import, ranh giới UI và sự hiện diện của test.
+Các kiểm tra source bổ sung cho module boundaries; không thay thế compiler hoặc test hành vi.
 
 ## Cấu trúc project
 

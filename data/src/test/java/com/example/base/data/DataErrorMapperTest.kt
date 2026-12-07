@@ -4,11 +4,11 @@ import com.example.base.data.api.ApiErrorParser
 import com.example.base.data.api.DataErrorMapper
 import com.example.base.shared.error.AppException
 import com.google.gson.Gson
-import retrofit2.HttpException
-import retrofit2.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 
 class DataErrorMapperTest {
     @Test

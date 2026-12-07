@@ -10,6 +10,16 @@ import com.example.base.domain.model.SessionInfo
 import com.example.base.domain.model.TokenPair
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -21,16 +31,6 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class AuthRepositoryMockWebServerTest {
 
@@ -286,7 +286,8 @@ class AuthRepositoryMockWebServerTest {
                         MockResponse()
                             .setResponseCode(200)
                             .setHeader("Content-Type", "application/json")
-                            .setBody("""
+                            .setBody(
+                                """
                                 {
                                   "data": {
                                     "tokens": {
@@ -298,14 +299,17 @@ class AuthRepositoryMockWebServerTest {
                                     }
                                   }
                                 }
-                            """.trimIndent())
+                                """.trimIndent()
+                            )
                     }
+
                     path.endsWith("/auth/me") -> {
                         if (authHeader == "Bearer fresh-access-token") {
                             MockResponse()
                                 .setResponseCode(200)
                                 .setHeader("Content-Type", "application/json")
-                                .setBody("""
+                                .setBody(
+                                    """
                                     {
                                       "data": {
                                         "user": {
@@ -316,7 +320,8 @@ class AuthRepositoryMockWebServerTest {
                                         }
                                       }
                                     }
-                                """.trimIndent())
+                                    """.trimIndent()
+                                )
                         } else {
                             // Stale token returns 401
                             MockResponse()
@@ -325,6 +330,7 @@ class AuthRepositoryMockWebServerTest {
                                 .setBody("""{"error":{"code":"UNAUTHORIZED","message":"Token expired"}}""")
                         }
                     }
+
                     else -> MockResponse().setResponseCode(404)
                 }
             }
@@ -373,12 +379,14 @@ class AuthRepositoryMockWebServerTest {
                             .setHeader("Content-Type", "application/json")
                             .setBody("""{"error":{"code":"TOKEN_REVOKED","message":"Refresh token has been revoked"}}""")
                     }
+
                     path.endsWith("/auth/me") -> {
                         MockResponse()
                             .setResponseCode(401)
                             .setHeader("Content-Type", "application/json")
                             .setBody("""{"error":{"code":"UNAUTHORIZED","message":"Token expired"}}""")
                     }
+
                     else -> MockResponse().setResponseCode(404)
                 }
             }

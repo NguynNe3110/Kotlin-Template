@@ -2,10 +2,7 @@ package com.example.base.data.api.practice.auth
 
 import com.google.gson.annotations.SerializedName
 
-data class LoginRequestDto(
-    @SerializedName("email") val email: String,
-    @SerializedName("password") val password: String
-)
+data class LoginRequestDto(@SerializedName("email") val email: String, @SerializedName("password") val password: String)
 
 data class RegisterRequestDto(
     @SerializedName("email") val email: String,
@@ -13,9 +10,7 @@ data class RegisterRequestDto(
     @SerializedName("name") val name: String
 )
 
-data class RefreshRequestDto(
-    @SerializedName("refreshToken") val refreshToken: String
-)
+data class RefreshRequestDto(@SerializedName("refreshToken") val refreshToken: String)
 
 data class ChangePasswordRequestDto(
     @SerializedName("currentPassword") val currentPassword: String,
@@ -37,15 +32,8 @@ data class TokensDto(
     @SerializedName("refreshExpiresIn") val refreshExpiresIn: Long
 )
 
-data class AuthDataDto(
-    @SerializedName("user") val user: UserDto,
-    @SerializedName("tokens") val tokens: TokensDto
-)
+data class AuthDataDto(@SerializedName("user") val user: UserDto, @SerializedName("tokens") val tokens: TokensDto)
 
-data class TokensDataDto(
-    @SerializedName("tokens") val tokens: TokensDto
-)
+data class TokensDataDto(@SerializedName("tokens") val tokens: TokensDto)
 
-data class UserDataDto(
-    @SerializedName("user") val user: UserDto
-)
+data class UserDataDto(@SerializedName("user") val user: UserDto)

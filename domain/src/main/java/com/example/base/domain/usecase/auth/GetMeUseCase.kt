@@ -13,9 +13,7 @@ import com.example.base.shared.logging.NoOpLogger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class GetMeOutput(
-    val user: AuthUser
-) : BaseOutput
+data class GetMeOutput(val user: AuthUser) : BaseOutput
 
 class GetMeUseCase(
     private val repository: AuthRepository,

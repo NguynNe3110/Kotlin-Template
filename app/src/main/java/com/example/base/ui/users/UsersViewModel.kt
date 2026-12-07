@@ -1,23 +1,21 @@
 package com.example.base.ui.users
 
-import com.example.base.shared.error.ErrorMapper
-import kotlinx.coroutines.Job
-import com.example.base.domain.usecase.GetUsersUseCase
 import com.example.base.domain.usecase.GetUsersInput
+import com.example.base.domain.usecase.GetUsersUseCase
+import com.example.base.shared.error.ErrorMapper
 import com.example.base.shared.retry.RetryConfig
 import com.example.base.ui.base.BaseViewModel
 import com.example.base.ui.base.LoadingKey
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 
 @HiltViewModel
-class UsersViewModel @Inject constructor(
-    private val getUsersUseCase: GetUsersUseCase,
-    errorMapper: ErrorMapper
-) : BaseViewModel(errorMapper) {
+class UsersViewModel @Inject constructor(private val getUsersUseCase: GetUsersUseCase, errorMapper: ErrorMapper) :
+    BaseViewModel(errorMapper) {
     private var loadJob: Job? = null
     private var paginationJob: Job? = null
     private val _uiState = MutableStateFlow<UsersUiState>(UsersUiState.Loading)

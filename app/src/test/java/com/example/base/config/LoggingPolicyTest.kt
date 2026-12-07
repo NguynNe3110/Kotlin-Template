@@ -12,11 +12,7 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
 @RunWith(Parameterized::class)
-class LoggingPolicyTest(
-    private val environment: AppEnvironment,
-    private val debugBuild: Boolean,
-    private val expectedLogging: Boolean
-) {
+class LoggingPolicyTest(private val environment: AppEnvironment, private val debugBuild: Boolean, private val expectedLogging: Boolean) {
     @Test
     fun policyAndInjectedProviderControlOutputAtEveryLevel() {
         // All variants deliberately use the same backend.

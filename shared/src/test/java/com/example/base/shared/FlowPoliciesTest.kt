@@ -9,6 +9,12 @@ import com.example.base.shared.flow.sequential
 import com.example.base.shared.flow.sequentialAction
 import com.example.base.shared.flow.sequentialQueue
 import com.example.base.shared.flow.throttleFirst
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -21,12 +27,6 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FlowPoliciesTest {
@@ -215,9 +215,12 @@ class FlowPoliciesTest {
         assertEquals(1, maxConcurrent) // strictly non-overlapping
         assertEquals(
             listOf(
-                "start:1", "end:1",
-                "start:2", "end:2",
-                "start:3", "end:3"
+                "start:1",
+                "end:1",
+                "start:2",
+                "end:2",
+                "start:3",
+                "end:3"
             ),
             log
         )
@@ -398,21 +401,27 @@ class FlowPoliciesTest {
             onBufferOverflow = BufferOverflow.SUSPEND
         )
 
-        assertTrue(queue.tryEnqueue {
-            gate.await()
-            executed += "first"
-        })
+        assertTrue(
+            queue.tryEnqueue {
+                gate.await()
+                executed += "first"
+            }
+        )
         runCurrent()
 
-        assertTrue(queue.tryEnqueue {
-            executed += "second"
-        })
+        assertTrue(
+            queue.tryEnqueue {
+                executed += "second"
+            }
+        )
         runCurrent()
 
         // Buffer full -> tryEnqueue returns false
-        assertFalse(queue.tryEnqueue {
-            executed += "dropped"
-        })
+        assertFalse(
+            queue.tryEnqueue {
+                executed += "dropped"
+            }
+        )
 
         // Suspend enqueue waits until capacity is available
         var thirdEnqueued = false
@@ -510,10 +519,10 @@ class FlowPoliciesTest {
 
         val upstream = flow {
             emit("query1") // t = 0 -> debounce waits 50ms -> starts at 50ms
-            delay(70)      // at t = 70ms:
+            delay(70) // at t = 70ms:
             emit("query2") // query1 has been running for 20ms (needs 40ms total, so completes at 90ms).
-                           // Debounce for query2 runs from 70ms to 120ms (50ms).
-                           // Under AFTER_DEBOUNCE_TIMEOUT, query1 finishes at 90ms BEFORE query2 timeout expires!
+            // Debounce for query2 runs from 70ms to 120ms (50ms).
+            // Under AFTER_DEBOUNCE_TIMEOUT, query1 finishes at 90ms BEFORE query2 timeout expires!
             delay(200)
         }
 

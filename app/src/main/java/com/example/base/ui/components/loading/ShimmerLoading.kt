@@ -88,10 +88,7 @@ fun isReducedMotion(): Boolean {
  * @param enableShimmer If false, renders a static solid skeleton brush without running animations.
  */
 @Composable
-fun rememberShimmerBrush(
-    colors: List<Color>? = null,
-    enableShimmer: Boolean = true
-): Brush {
+fun rememberShimmerBrush(colors: List<Color>? = null, enableShimmer: Boolean = true): Brush {
     val reducedMotion = isReducedMotion()
     val isDark = isSystemInDarkTheme()
 
@@ -138,10 +135,7 @@ fun rememberShimmerBrush(
  * Modifier that clips to [shape] and draws the shimmer or static skeleton [brush].
  * Sets clear semantics so accessibility TalkBack announces "Loading" instead of blank decoration.
  */
-fun Modifier.shimmer(
-    shape: Shape = RoundedCornerShape(4.dp),
-    brush: Brush
-): Modifier = this
+fun Modifier.shimmer(shape: Shape = RoundedCornerShape(4.dp), brush: Brush): Modifier = this
     .clip(shape)
     .background(brush)
     .clearAndSetSemantics {
@@ -152,11 +146,7 @@ fun Modifier.shimmer(
  * Primitive skeleton rectangular or rounded box placeholder.
  */
 @Composable
-fun SkeletonBox(
-    modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(4.dp),
-    brush: Brush = rememberShimmerBrush()
-) {
+fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(4.dp), brush: Brush = rememberShimmerBrush()) {
     Box(
         modifier = modifier
             .clip(shape)
@@ -215,12 +205,7 @@ fun SkeletonThumbnail(
  * Primitive skeleton card container placeholder.
  */
 @Composable
-fun SkeletonCard(
-    modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(12.dp),
-    brush: Brush = rememberShimmerBrush(),
-    content: @Composable () -> Unit = {}
-) {
+fun SkeletonCard(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(12.dp), content: @Composable () -> Unit = {}) {
     Card(
         modifier = modifier,
         shape = shape,
@@ -236,10 +221,7 @@ fun SkeletonCard(
  * Skeleton card placeholder matching the visual hierarchy of [ProductItemCard] (P9.1).
  */
 @Composable
-fun ProductCardSkeleton(
-    modifier: Modifier = Modifier,
-    brush: Brush = rememberShimmerBrush()
-) {
+fun ProductCardSkeleton(modifier: Modifier = Modifier, brush: Brush = rememberShimmerBrush()) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -331,11 +313,7 @@ fun ProductCardSkeleton(
  * Grid of product card skeletons for initial loading state (P9.1).
  */
 @Composable
-fun ProductGridSkeleton(
-    modifier: Modifier = Modifier,
-    count: Int = 6,
-    brush: Brush = rememberShimmerBrush()
-) {
+fun ProductGridSkeleton(modifier: Modifier = Modifier, count: Int = 6, brush: Brush = rememberShimmerBrush()) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = modifier.fillMaxWidth(),

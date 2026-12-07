@@ -1,3 +1,6 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.data.repository
 
 import com.example.base.data.api.practice.PracticeDataErrorMapper
@@ -39,8 +42,9 @@ class AuthRepositoryImpl(
             val session = AuthMapper.mapSession(response.data)
             tokenStorage.saveSession(session)
             Result.Success(session)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Login failed")
             Result.Failure(errorMapper.map(throwable))
         }
@@ -54,8 +58,9 @@ class AuthRepositoryImpl(
             val session = AuthMapper.mapSession(response.data)
             tokenStorage.saveSession(session)
             Result.Success(session)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Registration failed")
             Result.Failure(errorMapper.map(throwable))
         }
@@ -69,8 +74,9 @@ class AuthRepositoryImpl(
             val tokenPair = AuthMapper.mapTokens(response.data.tokens)
             tokenStorage.updateTokens(tokenPair)
             Result.Success(tokenPair)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Token refresh failed")
             Result.Failure(errorMapper.map(throwable))
         }
@@ -86,8 +92,9 @@ class AuthRepositoryImpl(
                 tokenStorage.saveSession(currentSession.copy(user = user))
             }
             Result.Success(user)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("getMe failed")
             Result.Failure(errorMapper.map(throwable))
         }
@@ -102,8 +109,9 @@ class AuthRepositoryImpl(
             }
             tokenStorage.clearSession()
             Result.Success(Unit)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             tokenStorage.clearSession()
             logger.error("Logout failed on server, session cleared locally")
             Result.Failure(errorMapper.map(throwable))
@@ -119,8 +127,9 @@ class AuthRepositoryImpl(
             }
             tokenStorage.clearSession()
             Result.Success(Unit)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             tokenStorage.clearSession()
             logger.error("LogoutAll failed on server, session cleared locally")
             Result.Failure(errorMapper.map(throwable))
@@ -137,8 +146,9 @@ class AuthRepositoryImpl(
                 throw HttpException(response)
             }
             Result.Success(Unit)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (throwable: Throwable) {
-            if (throwable is CancellationException) throw throwable
             logger.error("Change password failed")
             Result.Failure(errorMapper.map(throwable))
         }

@@ -13,10 +13,7 @@ import java.lang.reflect.Type
  * Custom deserializer allows handling both `{ "amount": 150000, "currency": "VND" }` and raw `150000`.
  */
 @JsonAdapter(PriceDtoAdapter::class)
-data class PriceDto(
-    @SerializedName("amount") val amount: Long = 0L,
-    @SerializedName("currency") val currency: String = "VND"
-)
+data class PriceDto(@SerializedName("amount") val amount: Long = 0L, @SerializedName("currency") val currency: String = "VND")
 
 class PriceDtoAdapter : JsonDeserializer<PriceDto> {
     override fun deserialize(json: JsonElement?, typeOfT: Type?, context: JsonDeserializationContext?): PriceDto? {
@@ -25,12 +22,14 @@ class PriceDtoAdapter : JsonDeserializer<PriceDto> {
             json.isJsonPrimitive && json.asJsonPrimitive.isNumber -> {
                 PriceDto(amount = json.asLong, currency = "VND")
             }
+
             json.isJsonObject -> {
                 val obj = json.asJsonObject
                 val amount = obj.get("amount")?.takeIf { it.isJsonPrimitive }?.asLong ?: 0L
                 val currency = obj.get("currency")?.takeIf { it.isJsonPrimitive }?.asString ?: "VND"
                 PriceDto(amount = amount, currency = currency)
             }
+
             else -> null
         }
     }
@@ -41,10 +40,7 @@ class PriceDtoAdapter : JsonDeserializer<PriceDto> {
  * Handles both object `{ "average": 4.5, "count": 120 }` and numeric `4.5`.
  */
 @JsonAdapter(RatingDtoAdapter::class)
-data class RatingDto(
-    @SerializedName("average") val average: Double = 0.0,
-    @SerializedName("count") val count: Int? = null
-)
+data class RatingDto(@SerializedName("average") val average: Double = 0.0, @SerializedName("count") val count: Int? = null)
 
 class RatingDtoAdapter : JsonDeserializer<RatingDto> {
     override fun deserialize(json: JsonElement?, typeOfT: Type?, context: JsonDeserializationContext?): RatingDto? {
@@ -53,12 +49,14 @@ class RatingDtoAdapter : JsonDeserializer<RatingDto> {
             json.isJsonPrimitive && json.asJsonPrimitive.isNumber -> {
                 RatingDto(average = json.asDouble, count = null)
             }
+
             json.isJsonObject -> {
                 val obj = json.asJsonObject
                 val avg = obj.get("average")?.takeIf { it.isJsonPrimitive }?.asDouble ?: 0.0
                 val count = obj.get("count")?.takeIf { it.isJsonPrimitive }?.asInt
                 RatingDto(average = avg, count = count)
             }
+
             else -> null
         }
     }
@@ -67,10 +65,7 @@ class RatingDtoAdapter : JsonDeserializer<RatingDto> {
 /**
  * Inventory details.
  */
-data class InventoryDto(
-    @SerializedName("quantity") val quantity: Int = 0,
-    @SerializedName("inStock") val inStock: Boolean = quantity > 0
-)
+data class InventoryDto(@SerializedName("quantity") val quantity: Int = 0, @SerializedName("inStock") val inStock: Boolean = quantity > 0)
 
 /**
  * Media assets (thumbnail & images list).

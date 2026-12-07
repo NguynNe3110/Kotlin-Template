@@ -1,3 +1,6 @@
+// This boundary maps arbitrary failures; cancellation is rethrown before error mapping.
+@file:Suppress("TooGenericExceptionCaught")
+
 package com.example.base.shared.flow
 
 import kotlinx.coroutines.CancellationException
@@ -127,8 +130,9 @@ fun sequential(
             for (item in channel) {
                 try {
                     action()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
                 } catch (throwable: Throwable) {
-                    if (throwable is CancellationException) throw throwable
                     if (onError != null) onError(throwable) else throw throwable
                 }
             }
@@ -145,9 +149,7 @@ fun sequential(
             channel.send(Unit)
         }
 
-        override fun tryEnqueue(): Boolean {
-            return channel.trySend(Unit).isSuccess
-        }
+        override fun tryEnqueue(): Boolean = channel.trySend(Unit).isSuccess
 
         override fun close() {
             channel.close()
@@ -183,8 +185,9 @@ fun <T> sequential(
             for (item in channel) {
                 try {
                     action(item)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
                 } catch (throwable: Throwable) {
-                    if (throwable is CancellationException) throw throwable
                     if (onError != null) onError(throwable) else throw throwable
                 }
             }
@@ -201,9 +204,7 @@ fun <T> sequential(
             channel.send(param)
         }
 
-        override fun tryEnqueue(param: T): Boolean {
-            return channel.trySend(param).isSuccess
-        }
+        override fun tryEnqueue(param: T): Boolean = channel.trySend(param).isSuccess
 
         override fun close() {
             channel.close()
@@ -228,8 +229,9 @@ fun sequentialQueue(
             for (action in channel) {
                 try {
                     action()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
                 } catch (throwable: Throwable) {
-                    if (throwable is CancellationException) throw throwable
                     if (onError != null) onError(throwable) else throw throwable
                 }
             }
@@ -242,9 +244,7 @@ fun sequentialQueue(
             channel.send(action)
         }
 
-        override fun tryEnqueue(action: suspend () -> Unit): Boolean {
-            return channel.trySend(action).isSuccess
-        }
+        override fun tryEnqueue(action: suspend () -> Unit): Boolean = channel.trySend(action).isSuccess
 
         override fun close() {
             channel.close()

@@ -8,11 +8,6 @@ import com.example.base.domain.usecase.GetTodosOutput
 import com.example.base.shared.error.AppException
 import com.example.base.shared.error.NetworkErrorKind
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runTest
 import java.io.IOException
 import java.net.SocketTimeoutException
 import kotlin.test.BeforeTest
@@ -21,6 +16,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 
 class FirebaseAdapterTest {
 

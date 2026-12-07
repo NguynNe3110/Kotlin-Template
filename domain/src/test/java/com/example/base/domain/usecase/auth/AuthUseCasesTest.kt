@@ -6,14 +6,14 @@ import com.example.base.domain.model.TokenPair
 import com.example.base.domain.repository.AuthRepository
 import com.example.base.shared.error.AppException
 import com.example.base.shared.result.Result
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 
 class AuthUseCasesTest {
 
@@ -52,13 +52,11 @@ class AuthUseCasesTest {
             return checkNotNull(registerResult) { "registerResult not set" }
         }
 
-        override suspend fun refreshToken(refreshToken: String): Result<TokenPair> {
-            return checkNotNull(refreshTokenResult) { "refreshTokenResult not set" }
+        override suspend fun refreshToken(refreshToken: String): Result<TokenPair> = checkNotNull(refreshTokenResult) {
+            "refreshTokenResult not set"
         }
 
-        override suspend fun getMe(): Result<AuthUser> {
-            return checkNotNull(getMeResult) { "getMeResult not set" }
-        }
+        override suspend fun getMe(): Result<AuthUser> = checkNotNull(getMeResult) { "getMeResult not set" }
 
         override suspend fun logout(): Result<Unit> {
             logoutCalled = true

@@ -2,11 +2,11 @@ package com.example.base.session
 
 import com.example.base.domain.session.AuthSession
 import com.example.base.domain.session.SessionState
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class InMemorySessionManagerTest {
     @Test

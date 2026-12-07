@@ -18,9 +18,7 @@ sealed interface ErrorPresentationMode {
     /**
      * Displays error in an alert dialog with an optional title.
      */
-    data class Dialog(
-        val title: UiText = UiText.StringResource(R.string.dialog_title_error)
-    ) : ErrorPresentationMode {
+    data class Dialog(val title: UiText = UiText.StringResource(R.string.dialog_title_error)) : ErrorPresentationMode {
         constructor(title: String) : this(UiText.DynamicString(title))
     }
 

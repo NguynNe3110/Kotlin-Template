@@ -1,10 +1,10 @@
 package com.example.base.data.datasource
 
 import com.example.base.data.model.TodoDto
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -23,9 +23,7 @@ class InMemoryTodoDataSource : TodoDataSource {
 
     override fun getTodosFlow(): Flow<List<TodoDto>> = _todosFlow.asStateFlow()
 
-    override suspend fun getTodos(): List<TodoDto> {
-        return _todosFlow.value
-    }
+    override suspend fun getTodos(): List<TodoDto> = _todosFlow.value
 
     override suspend fun addTodo(title: String): TodoDto = writeMutex.withLock {
         val newTodo = TodoDto(

@@ -32,7 +32,5 @@ object AuthRepositoryModule {
 
     @Provides
     @Singleton
-    fun provideAuthRepository(
-        impl: AuthRepositoryImpl
-    ): AuthRepository = impl
+    fun provideAuthRepository(impl: AuthRepositoryImpl): AuthRepository = impl
 }
