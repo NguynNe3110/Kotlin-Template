@@ -47,8 +47,8 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-34' 'build-tools;35.0.0'
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;35.0.0'
       - name: Run ${{ matrix.name }}
         run: bash ./gradlew ${{ matrix.task }} --stacktrace --console=plain
       - name: Upload reports
